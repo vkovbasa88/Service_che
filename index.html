@@ -1252,6 +1252,7 @@
       var activeTab = 'dashboard';
       var ordersFilter = 'active';
       var ordersQuery = '';
+      var clientOrdersQuery = '';
       var partsCategory = 'Всі';
       var partsQuery = '';
       var showAllPartsInOrder = false;
@@ -1676,10 +1677,15 @@
         }
         var rows = list.map(function (o) {
           var t = calcOrder(o);
-          var svcs = (o.services || []).map(function (s) { return esc(s.name); }).join(', ') || '—';
+          var svcs = isAdmin
+            ? ((o.services || []).map(function (s) { return esc(s.name); }).join(', ') || '—')
+            : ((o.services || []).map(function (s) { return '<div>' + esc(s.name) + ' — <strong>' + fmtMoney(s.price) + '</strong></div>'; }).join('') || '—');
           var hasLinkedParts = (o.parts || []).some(function (p) { return p && p.partId; });
           var dedBadge = (isAdmin && o.stockDeducted && hasLinkedParts)
             ? '<div class="mt-1"><span class="badge st-done" style="font-size:10.5px; padding:2px 8px;">Списано зі складу</span></div>'
+            : '';
+          var payBadge = !isAdmin
+            ? '<div class="mt-1"><span class="badge ' + (o.paid ? 'st-done' : 'st-work') + '" style="font-size:10.5px; padding:2px 8px;">' + (o.paid ? 'Оплачено' : 'Не оплачено') + '</span></div>'
             : '';
           var statusHtml = isAdmin
             ? '<select class="status-select ' + statusClass(o.status) + '" data-order-id="' + esc(o.id) + '">' +
@@ -1687,7 +1693,7 @@
                   return '<option value="' + esc(st) + '" ' + (o.status === st ? 'selected' : '') + '>' + esc(st) + '</option>';
                 }).join('') +
               '</select>' + dedBadge
-            : '<span class="badge ' + statusClass(o.status) + '">' + esc(o.status) + '</span>';
+            : '<span class="badge ' + statusClass(o.status) + '">' + esc(o.status) + '</span>' + payBadge;
 
           var chkCell = isAdmin
             ? '<td style="width:38px; text-align:center;">' +
@@ -1704,7 +1710,7 @@
             '<td class="text-sm">' + svcs + '</td>' +
             (isAdmin
               ? '<td><div class="font-bold">' + fmtMoney(t.work) + '</div><div class="text-xs text-muted">Прибуток: <span class="text-success">' + fmtMoney(t.profit) + '</span> (зак. ' + fmtMoney(t.cost) + ')</div></td>'
-              : '') +
+              : '<td><div class="font-bold">' + fmtMoney(t.work) + '</div></td>') +
             '<td>' + statusHtml + '</td>' +
             (isAdmin
               ? '<td style="white-space:nowrap;">' +
@@ -1720,7 +1726,7 @@
           '<th>Модель / IMEI</th>' +
           (isAdmin ? '<th>Клієнт</th>' : '') +
           '<th>Послуги</th>' +
-          (isAdmin ? '<th>Сума</th>' : '') +
+          '<th>' + (isAdmin ? 'Сума' : 'Загальна вартість') + '</th>' +
           '<th>Статус</th>' +
           (isAdmin ? '<th>Дії</th>' : '') +
           '</tr></thead><tbody>' + rows + '</tbody></table></div>';
@@ -1829,268 +1835,39 @@
 
       // ================= CLIENT VIEW =================
       function renderClientOrders(main) {
-        var mine = state.orders.filter(function (o) { return o.client === currentUser.name; });
+        var q = clientOrdersQuery.trim().toLowerCase();
+        var mine = state.orders.filter(function (o) {
+          if (o.client !== currentUser.name) return false;
+          if (!q) return true;
+          return (
+            String(o.imei || '').toLowerCase().indexOf(q) !== -1 ||
+            String(o.model || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
         var active = mine.filter(function (o) { return !isArchiveStatus(o.status); });
         var archived = mine.filter(function (o) { return isArchiveStatus(o.status); });
 
         main.innerHTML =
-          '<div class="page-header"><div><h1 class="page-title">Мої замовлення</h1><div class="text-sm text-muted">Вітаємо, ' + esc(currentUser.name) + '</div></div></div>' +
+          '<div class="page-header">' +
+            '<div><h1 class="page-title">Мої замовлення</h1><div class="text-sm text-muted">Вітаємо, ' + esc(currentUser.name) + '</div></div>' +
+            '<input id="client-orders-search" type="text" placeholder="Пошук по IMEI або моделі..." value="' + esc(clientOrdersQuery) + '" style="max-width:260px;" />' +
+          '</div>' +
           '<h2 class="mb-2" style="font-size:15px; font-weight:700;">Активні (' + active.length + ')</h2>' +
           renderOrdersTable(active, false) +
           '<h2 class="mt-3 mb-2" style="font-size:15px; font-weight:700;">Архів (' + archived.length + ')</h2>' +
           renderOrdersTable(archived, false);
-      }
 
-      // ================= WAREHOUSE TAB =================
-      function renderParts(main) {
-        var pq = partsQuery.trim().toLowerCase();
-        var list = state.parts.filter(function (p) {
-          if (partsCategory !== 'Всі') {
-            if (partsCategory === 'Інше') {
-              if (p.category === 'АКБ' || p.category === 'Скло' || p.category === 'Заднє скло' || p.category === 'Дисплей') return false;
-            } else if (p.category !== partsCategory) {
-              return false;
-            }
-          }
-          if (!pq) return true;
-          return (
-            String(p.model || '').toLowerCase().indexOf(pq) !== -1 ||
-            String(p.name || '').toLowerCase().indexOf(pq) !== -1 ||
-            String(p.category || '').toLowerCase().indexOf(pq) !== -1
-          );
-        });
-
-        var rows = list.map(function (p) {
-          var isLow = (Number(p.qty) || 0) < 2;
-          return '<tr class="' + (isLow ? 'low-stock-row' : '') + '">' +
-            '<td>' + esc(p.category || 'Інше') + '</td>' +
-            '<td class="font-bold">' + esc(p.name) + '</td>' +
-            '<td class="text-muted">' + esc(p.model || '—') + '</td>' +
-            '<td><input type="number" min="0" value="' + (Number(p.qty) || 0) + '" class="inline-qty" data-id="' + esc(p.id) + '" style="width:76px; padding:5px 8px; text-align:center;" /></td>' +
-            '<td><input type="number" min="0" value="' + (Number(p.cost) || 0) + '" class="inline-cost" data-id="' + esc(p.id) + '" style="width:100px; padding:5px 8px;" /></td>' +
-            '<td style="white-space:nowrap;">' +
-              '<button type="button" class="btn btn-secondary btn-sm btn-inc" data-id="' + esc(p.id) + '">+1</button> ' +
-              '<button type="button" class="btn btn-secondary btn-sm btn-dec" data-id="' + esc(p.id) + '">-1</button> ' +
-              '<button type="button" class="btn btn-danger btn-sm btn-del-part" data-id="' + esc(p.id) + '">✕</button>' +
-            '</td></tr>';
-        }).join('');
-
-        main.innerHTML =
-          '<div class="page-header">' +
-            '<h1 class="page-title">Склад запчастин (' + state.parts.length + ')</h1>' +
-            '<button type="button" id="btn-copy-low-parts" class="btn btn-danger btn-sm">Копіювати замовлення постачальнику</button>' +
-          '</div>' +
-          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
-            '<div class="seg-toggle">' +
-              ['Всі', 'АКБ', 'Скло', 'Заднє скло', 'Дисплей', 'Інше'].map(function (c) {
-                return '<button type="button" class="seg-btn cat-btn ' + (partsCategory === c ? 'active' : '') + '" data-cat="' + c + '">' + c + '</button>';
-              }).join('') +
-            '</div>' +
-            '<input id="parts-search" type="text" placeholder="Пошук за моделлю або назвою..." value="' + esc(partsQuery) + '" style="max-width:260px;" />' +
-          '</div>' +
-          '<div class="card mb-3">' +
-            '<div class="grid-3">' +
-              '<div><label>Категорія</label><input id="np-cat" type="text" placeholder="АКБ, Скло, Інше" /></div>' +
-              '<div><label>Назва</label><input id="np-name" type="text" placeholder="Назва запчастини" /></div>' +
-              '<div><label>Модель</label><input id="np-model" type="text" placeholder="iPhone 15 Pro" /></div>' +
-              '<div><label>Кількість</label><input id="np-qty" type="number" min="0" value="5" /></div>' +
-              '<div><label>Закупка (грн)</label><input id="np-cost" type="number" min="0" value="0" /></div>' +
-              '<div style="display:flex; align-items:flex-end;"><button type="button" id="btn-add-new-part" class="btn btn-primary w-full">+ Додати позицію</button></div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="table-wrap"><table><thead><tr><th>Категорія</th><th>Назва</th><th>Модель</th><th>Кількість</th><th>Закупка (грн)</th><th>Дії</th></tr></thead><tbody>' +
-          (rows || '<tr><td colspan="6" class="text-muted" style="text-align:center;">Порожньо</td></tr>') +
-          '</tbody></table></div>';
-
-        main.querySelectorAll('.cat-btn').forEach(function (b) {
-          b.addEventListener('click', function () { partsCategory = b.dataset.cat; renderParts(main); });
-        });
-        var pSearch = document.getElementById('parts-search');
-        if (pSearch) {
-          pSearch.addEventListener('input', function () {
-            partsQuery = pSearch.value;
-            renderParts(main);
-            var el = document.getElementById('parts-search');
+        var cSearch = document.getElementById('client-orders-search');
+        if (cSearch) {
+          cSearch.addEventListener('input', function () {
+            clientOrdersQuery = cSearch.value;
+            renderClientOrders(main);
+            var el = document.getElementById('client-orders-search');
             if (el) {
               el.focus();
-              el.setSelectionRange(partsQuery.length, partsQuery.length);
+              el.setSelectionRange(clientOrdersQuery.length, clientOrdersQuery.length);
             }
           });
-        }
-        document.getElementById('btn-copy-low-parts').addEventListener('click', function () {
-          var txt = buildLowStockOrderText();
-          if (!txt) showToast('Немає запчастин із залишком < 2 шт.', 'success');
-          else copyText(txt, 'Список недостачі скопійовано!');
-        });
-        document.getElementById('btn-add-new-part').addEventListener('click', function () {
-          var name = document.getElementById('np-name').value.trim();
-          if (!name) { showToast('Вкажіть назву запчастини', 'error'); return; }
-          state.parts.push({
-            id: uid('p'),
-            category: document.getElementById('np-cat').value.trim() || 'Інше',
-            name: name,
-            model: document.getElementById('np-model').value.trim(),
-            qty: Math.max(0, Number(document.getElementById('np-qty').value) || 0),
-            cost: Math.max(0, Number(document.getElementById('np-cost').value) || 0)
-          });
-          saveState();
-          showToast('Запчастину додано', 'success');
-          renderParts(main);
-        });
-        main.querySelectorAll('.inline-qty').forEach(function (inp) {
-          inp.addEventListener('change', function () {
-            var p = state.parts.find(function (x) { return x.id === inp.dataset.id; });
-            if (p) { p.qty = Math.max(0, Number(inp.value) || 0); saveState(); renderParts(main); }
-          });
-        });
-        main.querySelectorAll('.inline-cost').forEach(function (inp) {
-          inp.addEventListener('change', function () {
-            var p = state.parts.find(function (x) { return x.id === inp.dataset.id; });
-            if (p) { p.cost = Math.max(0, Number(inp.value) || 0); saveState(); showToast('Закупку оновлено', 'success'); }
-          });
-        });
-        main.querySelectorAll('.btn-inc').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var p = state.parts.find(function (x) { return x.id === b.dataset.id; });
-            if (p) { p.qty = (Number(p.qty) || 0) + 1; saveState(); renderParts(main); }
-          });
-        });
-        main.querySelectorAll('.btn-dec').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var p = state.parts.find(function (x) { return x.id === b.dataset.id; });
-            if (p) { p.qty = Math.max(0, (Number(p.qty) || 0) - 1); saveState(); renderParts(main); }
-          });
-        });
-        main.querySelectorAll('.btn-del-part').forEach(function (b) {
-          b.addEventListener('click', function () {
-            state.parts = state.parts.filter(function (x) { return x.id !== b.dataset.id; });
-            saveState();
-            renderParts(main);
-          });
-        });
-      }
-
-      // ================= SERVICES TAB =================
-      function renderServices(main) {
-        var rows = state.services.map(function (s) {
-          var badge = s.type === 'model' ? 'За моделлю' : (s.type === 'manual' ? 'Ручна ціна' : 'Фіксована');
-          var price = s.type === 'fixed' ? fmtMoney(s.price) : (s.type === 'model' ? Object.keys(s.modelPrices || {}).length + ' моделей' : 'Вводиться вручну');
-          return '<tr><td class="font-bold">' + esc(s.name) + '</td>' +
-            '<td><span class="badge ' + (s.type === 'model' ? 'st-archive' : (s.type === 'manual' ? 'st-work' : 'st-done')) + '">' + badge + '</span></td>' +
-            '<td>' + price + '</td>' +
-            '<td><button type="button" class="btn btn-danger btn-sm btn-del-svc" data-id="' + esc(s.id) + '">✕</button></td></tr>';
-        }).join('');
-
-        main.innerHTML =
-          '<div class="page-header"><h1 class="page-title">Послуги та прайс (' + state.services.length + ')</h1></div>' +
-          '<div class="card mb-3"><div class="grid-3">' +
-            '<div><label>Назва послуги</label><input id="ns-name" type="text" placeholder="Нова послуга" /></div>' +
-            '<div><label>Тип</label><select id="ns-type"><option value="fixed">Фіксована</option><option value="manual">Ручна</option></select></div>' +
-            '<div><label>Ціна (грн)</label><input id="ns-price" type="number" min="0" value="0" /></div>' +
-            '<div><button type="button" id="btn-add-svc" class="btn btn-primary">+ Додати послугу</button></div>' +
-          '</div></div>' +
-          '<div class="table-wrap"><table><thead><tr><th>Назва</th><th>Тип</th><th>Ціна</th><th>Дія</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-
-        document.getElementById('btn-add-svc').addEventListener('click', function () {
-          var name = document.getElementById('ns-name').value.trim();
-          if (!name) return;
-          state.services.push({
-            id: uid('s'),
-            name: name,
-            type: document.getElementById('ns-type').value,
-            price: Number(document.getElementById('ns-price').value) || 0,
-            modelPrices: {}
-          });
-          saveState();
-          showToast('Послугу додано', 'success');
-          renderServices(main);
-        });
-        main.querySelectorAll('.btn-del-svc').forEach(function (b) {
-          b.addEventListener('click', function () {
-            state.services = state.services.filter(function (x) { return x.id !== b.dataset.id; });
-            saveState();
-            renderServices(main);
-          });
-        });
-      }
-
-      // ================= USERS TAB =================
-      function renderUsers(main) {
-        var rows = state.users.map(function (u) {
-          return '<tr>' +
-            '<td><input type="text" class="u-edit-name" data-id="' + esc(u.id) + '" value="' + esc(u.name) + '" /></td>' +
-            '<td><input type="text" class="u-edit-pin mono" data-id="' + esc(u.id) + '" value="' + esc(u.pin) + '" style="max-width:120px;" /></td>' +
-            '<td><select class="u-edit-role" data-id="' + esc(u.id) + '" style="max-width:170px;">' +
-              '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Адмін / Майстер</option>' +
-              '<option value="client" ' + (u.role === 'client' ? 'selected' : '') + '>Клієнт</option>' +
-            '</select></td>' +
-            '<td>' + (u.id === currentUser.id
-              ? '<span class="text-xs text-muted">Поточний</span>'
-              : '<button type="button" class="btn btn-danger btn-sm btn-del-u" data-id="' + esc(u.id) + '">Видалити</button>') +
-            '</td></tr>';
-        }).join('');
-
-        main.innerHTML =
-          '<div class="page-header"><h1 class="page-title">Користувачі</h1></div>' +
-          '<div class="card mb-3"><div class="grid-3">' +
-            '<div><label>Ім\'я</label><input id="nu-name" type="text" placeholder="Ім\'я" /></div>' +
-            '<div><label>Пароль (PIN)</label><input id="nu-pin" type="text" placeholder="Напр. 4455" /></div>' +
-            '<div><label>Роль</label><select id="nu-role"><option value="client">Клієнт</option><option value="admin">Адмін / Майстер</option></select></div>' +
-            '<div><button type="button" id="btn-add-u" class="btn btn-primary">+ Додати користувача</button></div>' +
-          '</div></div>' +
-          '<div class="table-wrap"><table><thead><tr><th>Ім\'я</th><th>Пароль</th><th>Роль</th><th>Дія</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-
-        main.querySelectorAll('.u-edit-name').forEach(function (inp) {
-          inp.addEventListener('change', function () {
-            var u = state.users.find(function (x) { return x.id === inp.dataset.id; });
-            if (u && inp.value.trim()) { u.name = inp.value.trim(); saveState(); showToast('Ім\'я оновлено', 'success'); }
-          });
-        });
-        main.querySelectorAll('.u-edit-pin').forEach(function (inp) {
-          inp.addEventListener('change', function () {
-            var u = state.users.find(function (x) { return x.id === inp.dataset.id; });
-            var val = normalizePin(inp.value);
-            if (u && val) { u.pin = val; saveState(); showToast('Пароль оновлено', 'success'); }
-          });
-        });
-        main.querySelectorAll('.u-edit-role').forEach(function (sel) {
-          sel.addEventListener('change', function () {
-            var u = state.users.find(function (x) { return x.id === sel.dataset.id; });
-            if (u) { u.role = sel.value === 'admin' ? 'admin' : 'client'; saveState(); showToast('Роль оновлено', 'success'); }
-          });
-        });
-        document.getElementById('btn-add-u').addEventListener('click', function () {
-          var name = document.getElementById('nu-name').value.trim();
-          var pin = normalizePin(document.getElementById('nu-pin').value);
-          if (!name || !pin) { showToast('Вкажіть ім\'я та пароль', 'error'); return; }
-          state.users.push({ id: uid('u'), name: name, pin: pin, role: document.getElementById('nu-role').value });
-          saveState();
-          showToast('Користувача додано', 'success');
-          renderUsers(main);
-        });
-        main.querySelectorAll('.btn-del-u').forEach(function (b) {
-          b.addEventListener('click', function () {
-            state.users = state.users.filter(function (x) { return x.id !== b.dataset.id; });
-            saveState();
-            renderUsers(main);
-          });
-        });
-      }
-
-      // ================= SETTINGS / AUTOMATION =================
-      function downloadFile(name, content, mime) {
-        try {
-          var blob = new Blob([content], { type: mime });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = name;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          showToast('Помилка завантаження файлу', 'error');
         }
       }
 
