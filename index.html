@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FixFlow CRM — Облік ремонту iPhone</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #111a2e;
+      --surface: #18233c;
+      --surface-hover: #213052;
+      --border: #2a3a5c;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --info: #38bdf8;
+      --info-bg: rgba(56, 189, 248, 0.15);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 10px; }
+    .gap-3 { gap: 14px; }
+    .gap-4 { gap: 18px; }
+    .w-full { width: 100%; }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 14px; }
+    .mb-1 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 10px; }
+    .mb-3 { margin-bottom: 14px; }
+    .text-muted { color: var(--text-muted); }
+    .text-success { color: #34d399; }
+    .text-warning { color: #fbbf24; }
+    .text-danger { color: #f87171; }
+    .text-info { color: #38bdf8; }
+    .text-sm { font-size: 12.5px; }
+    .text-xs { font-size: 11.5px; }
+    .font-bold { font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-hover); }
+    .btn-danger { background: var(--danger-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-success { background: var(--success-bg); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* Form Controls */
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    /* Login Screen */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #1b2847 0%, #0b1120 68%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+    }
+    .pin-input {
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 0.28em;
+      font-weight: 700;
+      padding: 13px;
+      margin: 18px 0 14px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .role-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.18);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      font-weight: 600;
+    }
+    .nav-bar {
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      gap: 2px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      color: #fff;
+      border-bottom-color: var(--primary);
+    }
+    .main-container {
+      width: 100%;
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+      flex: 1;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .page-title { font-size: 20px; font-weight: 800; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+    /* Low-stock Banner */
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      background: var(--danger-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      margin-bottom: 16px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(11, 17, 32, 0.65);
+      font-weight: 700;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    tr.low-stock-row { background: rgba(239, 68, 68, 0.1); }
+
+    /* Status badges & selects */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .st-accepted { background: var(--info-bg); color: #38bdf8; border-color: rgba(56, 189, 248, 0.45); }
+    .st-work { background: var(--warning-bg); color: #fbbf24; border-color: rgba(245, 158, 11, 0.45); }
+    .st-wait { background: rgba(249, 115, 22, 0.16); color: #fb923c; border-color: rgba(249, 115, 22, 0.45); }
+    .st-done { background: var(--success-bg); color: #34d399; border-color: rgba(16, 185, 129, 0.45); }
+    .st-archive { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border-color: rgba(99, 102, 241, 0.45); }
+
+    .status-select {
+      width: auto;
+      min-width: 170px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-select option {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+
+    /* Segmented toggle */
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+
+    /* Quick chips */
+    .pill-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: var(--surface-hover); border-color: var(--primary); }
+    .chip-model { border-color: rgba(99, 102, 241, 0.5); background: rgba(99, 102, 241, 0.14); }
+    .chip-manual { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 18px 12px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .modal {
+      width: 100%;
+      max-width: 840px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin: auto 0;
+    }
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-box {
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+    .checkbox-label input { width: auto; padding: 0; margin: 0; }
+
+    /* Code box */
+    pre.code-box {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      max-height: 320px;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+    }
+    .toast {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+    .toast.success { background: #064e3b; border-color: rgba(16, 185, 129, 0.55); color: #ecfdf5; }
+    .toast.error { background: #7f1d1d; border-color: rgba(239, 68, 68, 0.55); color: #fef2f2; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .main-container { padding: 12px 10px 44px; }
+    }
+
+    /* PDF Selection Toolbar & Printable Report */
+    .report-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .order-chk {
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    .pdf-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 28px 26px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .pdf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .pdf-title { font-size: 20px; font-weight: 800; color: #0f172a; }
+    .pdf-meta { font-size: 13px; color: #334155; text-align: right; line-height: 1.5; }
+    .pdf-table { width: 100%; border-collapse: collapse; min-width: 0; margin-bottom: 16px; }
+    .pdf-table th, .pdf-table td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 11px;
+      text-align: left;
+      color: #0f172a;
+      background: #ffffff;
+      font-size: 13px;
+    }
+    .pdf-table th {
+      background: #f1f5f9;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 700;
+    }
+    .pdf-total-row {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      padding-top: 10px;
+      border-top: 2px solid #0f172a;
+    }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      #login-screen, #app-screen, #order-modal, #toast-container, .no-print { display: none !important; }
+      #pdf-modal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #pdf-modal .modal {
+        max-width: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+      }
+      #pdf-modal .modal-body { padding: 0 !important; }
+      .pdf-paper { padding: 0 !important; border-radius: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN (DIV ONLY, NO <form>, NO RELOAD) -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-logo">FF</div>
+      <h1 style="font-size:22px; font-weight:800;">FixFlow CRM</h1>
+      <p class="text-muted text-sm mt-1">Облік ремонту iPhone • Черкаси</p>
+      <div id="login-box">
+        <input
+          type="password"
+          inputmode="numeric"
+          id="login-pin"
+          placeholder="Введіть пароль"
+          autocomplete="off"
+          class="pin-input"
+        />
+        <button type="button" id="login-btn" class="btn btn-primary w-full" style="padding:12px;">Увійти</button>
+      </div>
+      <p id="login-error" class="text-danger text-sm mt-2 hidden"></p>
+    </div>
+  </div>
+
+  <!-- MAIN APP SCREEN -->
+  <div id="app-screen" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-logo" style="width:32px; height:32px; font-size:13px; margin:0; border-radius:9px;">FF</div>
+        <span>FixFlow CRM</span>
+        <span id="user-badge" class="role-badge"></span>
+      </div>
+      <button type="button" id="logout-btn" class="btn btn-secondary btn-sm">Вийти</button>
+    </header>
+    <nav id="nav-bar" class="nav-bar"></nav>
+    <main id="main-content" class="main-container"></main>
+  </div>
+
+  <!-- ORDER CREATE / EDIT MODAL -->
+  <div id="order-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="order-modal-title" style="font-size:17px; font-weight:800;">Нове замовлення</h2>
+        <button type="button" id="close-order-modal" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="order-id" />
+
+        <div class="grid-3">
+          <div>
+            <label for="order-client-select">Клієнт</label>
+            <select id="order-client-select">
+              <option value="Андрій">Андрій</option>
+              <option value="Артем">Артем</option>
+              <option value="Інший клієнт">Інший клієнт</option>
+            </select>
+          </div>
+          <div id="order-client-custom-wrap" class="hidden">
+            <label for="order-client-custom">Ім'я клієнта</label>
+            <input type="text" id="order-client-custom" placeholder="Введіть ім'я..." />
+          </div>
+          <div>
+            <label for="order-model">Модель iPhone</label>
+            <select id="order-model"></select>
+          </div>
+          <div>
+            <label for="order-imei">IMEI (4 цифри)</label>
+            <input type="text" id="order-imei" maxlength="4" placeholder="1234" class="mono" />
+          </div>
+          <div>
+            <label for="order-status">Статус</label>
+            <select id="order-status"></select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <label class="checkbox-label w-full" style="justify-content:center; padding:10px 12px;">
+              <input type="checkbox" id="order-paid" /> Оплачено
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="order-kit">Комплектація / нотатки</label>
+          <input type="text" id="order-kit" placeholder="Наприклад: Чохол, корпус, екран, донор..." />
+        </div>
+
+        <div>
+          <label for="order-defect">Опис несправності</label>
+          <textarea id="order-defect" rows="2" placeholder="Опишіть скаргу або дефект..."></textarea>
+        </div>
+
+        <!-- SERVICES SECTION -->
+        <div class="section-box">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <strong style="font-size:13.5px;">Послуги (вартість виконаної роботи)</strong>
+            <span class="text-xs text-muted">Модельні послуги підтягують ціну автоматично</span>
+          </div>
+
+          <div class="text-xs text-muted mb-1" style="font-weight:700;">Прив'язані до моделі:</div>
+          <div id="quick-services-model" class="pill-group mb-2"></div>
+
+          <div class="text-xs text-muted mb-1" style="font-weight:700;">Фіксовані (для всіх моделей):</div>
+          <div id="quick-services-fixed" class="pill-group mb-2"></div>
+
+          <div class="text-xs text-muted mb-1" style="font-weight:700;">Ручна ціна:</div>
+          <div id="quick-services-manual" class="pill-group mb-2"></div>
+
+          <div id="order-services-list"></div>
+        </div>
+
+        <!-- PARTS SECTION (PROCUREMENT COST ONLY, NO SALE PRICE) -->
+        <div class="section-box">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <strong style="font-size:13.5px;">Запчастини зі складу</strong>
+            <span class="text-xs text-muted">Автоматично списуються при статусі «Готово» / «Архів (Оплачено)»</span>
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <select id="part-picker" style="flex:1; min-width:210px;"></select>
+            <button type="button" id="btn-add-part" class="btn btn-secondary btn-sm">+ Додати запчастину</button>
+          </div>
+          <div id="order-parts-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="flex flex-wrap gap-4 text-sm">
+          <div><span class="text-muted">Робота:</span> <strong id="sum-work">0 грн</strong></div>
+          <div><span class="text-muted">Закупка:</span> <strong id="sum-cost" class="text-warning">0 грн</strong></div>
+          <div><span class="text-muted">Чистий прибуток:</span> <strong id="sum-profit" class="text-success">0 грн</strong></div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" id="cancel-order-btn" class="btn btn-secondary">Скасувати</button>
+          <button type="button" id="save-order-btn" class="btn btn-primary">Зберегти замовлення</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF REPORT MODAL -->
+  <div id="pdf-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:860px;">
+      <div class="modal-header no-print">
+        <h2 style="font-size:17px; font-weight:800;">Попередній перегляд PDF-звіту</h2>
+        <button type="button" id="close-pdf-modal" class="btn btn-secondary btn-sm">✕</button>
+      </div>
+      <div class="modal-body" style="background:#e2e8f0;">
+        <div id="pdf-report-content" class="pdf-paper"></div>
+      </div>
+      <div class="modal-footer no-print">
+        <div class="text-xs text-muted">У звіт входять лише модель, IMEI, виконані роботи та вартість робіт.</div>
+        <div class="flex gap-2">
+          <button type="button" id="btn-close-pdf" class="btn btn-secondary">Закрити</button>
+          <button type="button" id="btn-print-pdf" class="btn btn-primary">Зберегти / Друкувати PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'fixflow_crm_v8_stable';
+      var STATUSES = ['Прийнято', 'В роботі', 'Очікує запчастину', 'Готово', 'Архів (Оплачено)'];
+      var MODELS = [
+        'iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max',
+        'iPhone 12 mini', 'iPhone 12', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
+        'iPhone 13 mini', 'iPhone 13', 'iPhone 13 Pro', 'iPhone 13 Pro Max',
+        'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+        'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+        'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max'
+      ];
+
+      var DEFAULT_USERS = [
+        { id: 'u1', name: 'Адмін / Майстер', role: 'admin', pin: '2299' },
+        { id: 'u2', name: 'Андрій', role: 'client', pin: '1222' },
+        { id: 'u3', name: 'Артем', role: 'client', pin: '3133' }
+      ];
+
+      function normalizePin(val) {
+        return String(val == null ? '' : val).trim();
+      }
+
+      function uid(prefix) {
+        return (prefix || 'id') + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        try {
+          var blob = new Blob([content], { type: mimeType || 'text/plain;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Файл ' + filename + ' завантажено', 'success');
+        } catch (err) {
+          showToast('Не вдалося завантажити файл', 'error');
+        }
+      }
+
+      function ensureDefaultUsers(users) {
+        var list = Array.isArray(users) ? users.slice() : [];
+        var existingPins = {};
+        list.forEach(function (u) {
+          if (u && u.pin != null) existingPins[normalizePin(u.pin)] = true;
+        });
+        DEFAULT_USERS.forEach(function (du) {
+          if (!existingPins[normalizePin(du.pin)]) {
+            list.push({ id: du.id, name: du.name, role: du.role, pin: du.pin });
+          }
+        });
+        return list;
+      }
+
+      function buildDefaultServices() {
+        return [
+          {
+            id: 's-m1', name: 'Заміна АКБ', type: 'model', price: 0,
+            modelPrices: {
+              '15 Pro Max': 1450, '15 Pro': 1400, '15 Plus': 1350, '15': 1350,
+              '14 Pro Max': 1500, '14 Pro': 1450, '14 Plus': 1350, '14': 1350,
+              '13 Pro Max': 1400, '13 Pro': 1350, '13': 1250, '13 mini': 1250,
+              '12 Pro Max': 1350, '12 Pro': 1250, '12': 1250, '12 mini': 1200
+            }
+          },
+          {
+            id: 's-m2', name: 'Переклей', type: 'model', price: 0,
+            modelPrices: {
+              '12': 1600, '12 Pro': 1600, '12 Pro Max': 1800,
+              '13': 1900, '13 Pro': 1900, '13 Pro Max': 2000,
+              '14': 2000, '14 Plus': 2000, '14 Pro': 2100, '14 Pro Max': 2400,
+              '15': 2400, '15 Plus': 2400, '15 Pro': 3100, '15 Pro Max': 3600
+            }
+          },
+          {
+            id: 's-m3', name: 'Заміна заднього скла', type: 'model', price: 0,
+            modelPrices: {
+              '12': 1200, '12 Pro': 1200, '12 Pro Max': 1200,
+              '13': 1100, '13 Pro': 1200, '13 Pro Max': 1250,
+              '14': 900, '14 Plus': 900, '14 Pro': 1300, '14 Pro Max': 1300,
+              '15': 1350, '15 Plus': 1350, '15 Pro': 1400, '15 Pro Max': 1450,
+              '16': 1400, '16 Plus': 1400, '16 Pro': 1450, '16 Pro Max': 1500
+            }
+          },
+          { id: 's-f1', name: 'Заміна корпусу', type: 'fixed', price: 600, modelPrices: {} },
+          { id: 's-f2', name: 'Накрут', type: 'fixed', price: 100, modelPrices: {} },
+          { id: 's-f3', name: 'Поліровка', type: 'fixed', price: 1000, modelPrices: {} },
+          { id: 's-f4', name: 'Заміна основної камери', type: 'fixed', price: 200, modelPrices: {} },
+          { id: 's-f5', name: 'Заміна екрану', type: 'fixed', price: 200, modelPrices: {} },
+          { id: 's-f6', name: 'Чіп', type: 'fixed', price: 700, modelPrices: {} },
+          { id: 's-f7', name: 'Чіп (оріг. деталь)', type: 'fixed', price: 1000, modelPrices: {} },
+          { id: 's-f8', name: 'Ремонт камери', type: 'fixed', price: 600, modelPrices: {} },
+          { id: 's-f9', name: 'Чистка камери', type: 'fixed', price: 400, modelPrices: {} },
+          { id: 's-f10', name: 'Заміна скла камери', type: 'fixed', price: 400, modelPrices: {} },
+          { id: 's-f11', name: 'Заміна лінзи камери', type: 'fixed', price: 700, modelPrices: {} },
+          { id: 's-f12', name: 'Чистка телефону', type: 'fixed', price: 50, modelPrices: {} },
+          { id: 's-f13', name: 'Проклейка', type: 'fixed', price: 60, modelPrices: {} },
+          { id: 's-u1', name: 'Заміна фронтальної камери', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u2', name: 'Заміна верхнього динаміка', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u3', name: 'Заміна нижнього динаміка', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u4', name: 'Ремонт Face ID', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u5', name: 'Плата', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u6', name: 'Заміна кнопок (шлейф)', type: 'manual', price: 0, modelPrices: {} },
+          { id: 's-u7', name: 'Заміна шлейфу бездротової зарядки', type: 'manual', price: 0, modelPrices: {} }
+        ];
+      }
+
+      function buildDefaultParts() {
+        var list = [];
+        var i;
+        var series11 = ['iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max'];
+        var series12to16 = MODELS.filter(function (m) { return series11.indexOf(m) === -1; });
+        var akbCostByModel = {
+          'iPhone 16 Pro Max': Math.round(17 * 46 + 90),
+          'iPhone 16 Pro': Math.round(16 * 46 + 90),
+          'iPhone 16 Plus': Math.round(16 * 46 + 90),
+          'iPhone 16': Math.round(16 * 46 + 90),
+          'iPhone 15 Pro Max': Math.round(23 * 46 + 90),
+          'iPhone 15 Pro': Math.round(22 * 46 + 90),
+          'iPhone 15 Plus': Math.round(20 * 46 + 90),
+          'iPhone 15': Math.round(19 * 46 + 90),
+          'iPhone 14 Pro Max': Math.round(23 * 46 + 90),
+          'iPhone 14 Pro': Math.round(22 * 46 + 90),
+          'iPhone 14 Plus': Math.round(18 * 46 + 90),
+          'iPhone 14': Math.round(17 * 46 + 90),
+          'iPhone 13 Pro Max': Math.round(21 * 46 + 90),
+          'iPhone 13 Pro': Math.round(20 * 46 + 90),
+          'iPhone 13': Math.round(18 * 46 + 90),
+          'iPhone 13 mini': Math.round(16 * 46 + 90),
+          'iPhone 12 Pro Max': Math.round(19 * 46 + 90),
+          'iPhone 12 Pro': Math.round(17 * 46 + 90),
+          'iPhone 12': Math.round(17 * 46 + 90),
+          'iPhone 12 mini': Math.round(14 * 46 + 90),
+          'iPhone 11 Pro Max': Math.round(9.5 * 46 + 90),
+          'iPhone 11 Pro': Math.round(9 * 46 + 90),
+          'iPhone 11': Math.round(7 * 46 + 90)
+        };
+
+        for (i = 0; i < series11.length; i++) {
+          list.push({
+            id: 'p-akb-11-' + (i + 1),
+            category: 'АКБ',
+            name: 'АКБ ' + series11[i],
+            model: series11[i],
+            qty: 5,
+            cost: akbCostByModel[series11[i]] || 0
+          });
+        }
+        for (i = 0; i < series12to16.length; i++) {
+          list.push({
+            id: 'p-akb-' + (i + 1),
+            category: 'АКБ',
+            name: 'АКБ ' + series12to16[i],
+            model: series12to16[i],
+            qty: 5,
+            cost: akbCostByModel[series12to16[i]] || 0
+          });
+        }
+        for (i = 0; i < series11.length; i++) {
+          list.push({
+            id: 'p-glass-11-' + (i + 1),
+            category: 'Скло',
+            name: 'Скло для переклею ' + series11[i],
+            model: series11[i],
+            qty: 5,
+            cost: 300
+          });
+        }
+        for (i = 0; i < series12to16.length; i++) {
+          list.push({
+            id: 'p-glass-' + (i + 1),
+            category: 'Скло',
+            name: 'Скло для переклею ' + series12to16[i],
+            model: series12to16[i],
+            qty: 5,
+            cost: 300
+          });
+        }
+
+        var bgCostByModel = {
+          'iPhone 16 Pro Max': Math.round(20 * 46 + 90),
+          'iPhone 16 Pro': Math.round(19 * 46 + 90),
+          'iPhone 16 Plus': Math.round(15 * 46 + 90),
+          'iPhone 16': Math.round(15 * 46 + 90),
+          'iPhone 15 Pro Max': Math.round(18 * 46 + 90),
+          'iPhone 15 Pro': Math.round(17 * 46 + 90),
+          'iPhone 15 Plus': Math.round(13 * 46 + 90),
+          'iPhone 15': Math.round(13 * 46 + 90),
+          'iPhone 14 Pro Max': Math.round(10 * 46 + 90),
+          'iPhone 14 Pro': Math.round(9 * 46 + 90),
+          'iPhone 14 Plus': Math.round(11 * 46 + 90),
+          'iPhone 14': Math.round(11 * 46 + 90),
+          'iPhone 13 Pro Max': Math.round(8.5 * 46 + 90),
+          'iPhone 13 Pro': Math.round(8 * 46 + 90),
+          'iPhone 13': Math.round(5 * 46 + 90),
+          'iPhone 13 mini': Math.round(4.5 * 46 + 90),
+          'iPhone 12 Pro Max': Math.round(8 * 46 + 90),
+          'iPhone 12 Pro': Math.round(7 * 46 + 90),
+          'iPhone 12': Math.round(4 * 46 + 90),
+          'iPhone 12 mini': Math.round(4 * 46 + 90),
+          'iPhone 11 Pro Max': Math.round(6.5 * 46 + 90),
+          'iPhone 11 Pro': Math.round(6 * 46 + 90),
+          'iPhone 11': Math.round(4 * 46 + 90)
+        };
+        var backGlassColors = {
+          'iPhone 11': ['Black', 'White', 'Green', 'Yellow', 'Purple', 'Red'],
+          'iPhone 11 Pro': ['Space Gray', 'Silver', 'Gold', 'Midnight Green'],
+          'iPhone 11 Pro Max': ['Space Gray', 'Silver', 'Gold', 'Midnight Green'],
+          'iPhone 12 mini': ['Black', 'White', 'Blue', 'Green', 'Purple', 'Red'],
+          'iPhone 12': ['Black', 'White', 'Blue', 'Green', 'Purple', 'Red'],
+          'iPhone 12 Pro': ['Graphite', 'Silver', 'Gold', 'Pacific Blue'],
+          'iPhone 12 Pro Max': ['Graphite', 'Silver', 'Gold', 'Pacific Blue'],
+          'iPhone 13 mini': ['Midnight', 'Starlight', 'Blue', 'Pink', 'Green', 'Red'],
+          'iPhone 13': ['Midnight', 'Starlight', 'Blue', 'Pink', 'Green', 'Red'],
+          'iPhone 13 Pro': ['Graphite', 'Silver', 'Gold', 'Sierra Blue', 'Alpine Green'],
+          'iPhone 13 Pro Max': ['Graphite', 'Silver', 'Gold', 'Sierra Blue', 'Alpine Green'],
+          'iPhone 14': ['Midnight', 'Starlight', 'Blue', 'Purple', 'Yellow', 'Red'],
+          'iPhone 14 Plus': ['Midnight', 'Starlight', 'Blue', 'Purple', 'Yellow', 'Red'],
+          'iPhone 14 Pro': ['Space Black', 'Silver', 'Gold', 'Deep Purple'],
+          'iPhone 14 Pro Max': ['Space Black', 'Silver', 'Gold', 'Deep Purple'],
+          'iPhone 15': ['Black', 'Blue', 'Green', 'Yellow', 'Pink'],
+          'iPhone 15 Plus': ['Black', 'Blue', 'Green', 'Yellow', 'Pink'],
+          'iPhone 15 Pro': ['Black Titanium', 'White Titanium', 'Blue Titanium', 'Natural Titanium'],
+          'iPhone 15 Pro Max': ['Black Titanium', 'White Titanium', 'Blue Titanium', 'Natural Titanium'],
+          'iPhone 16': ['Black', 'White', 'Pink', 'Teal', 'Ultramarine'],
+          'iPhone 16 Plus': ['Black', 'White', 'Pink', 'Teal', 'Ultramarine'],
+          'iPhone 16 Pro': ['Black Titanium', 'White Titanium', 'Natural Titanium', 'Desert Titanium'],
+          'iPhone 16 Pro Max': ['Black Titanium', 'White Titanium', 'Natural Titanium', 'Desert Titanium']
+        };
+        var bgIdx = 1;
+        MODELS.forEach(function (modelName) {
+          var colors = backGlassColors[modelName] || [];
+          var calcCost = bgCostByModel[modelName] || 0;
+          colors.forEach(function (color) {
+            list.push({
+              id: 'p-bg-' + bgIdx++,
+              category: 'Заднє скло',
+              name: 'Заднє скло ' + modelName + ' (' + color + ')',
+              model: modelName,
+              qty: 5,
+              cost: calcCost
+            });
+          });
+        });
+
+        var displayModels = series12to16.concat(['iPhone 17', 'iPhone 17 Air', 'iPhone 17 Pro', 'iPhone 17 Pro Max']);
+        for (i = 0; i < displayModels.length; i++) {
+          list.push({
+            id: 'p-disp-' + (i + 1),
+            category: 'Дисплей',
+            name: 'Дисплей ' + displayModels[i],
+            model: displayModels[i],
+            qty: 5,
+            cost: 0
+          });
+        }
+
+        return list;
+      }
+
+      function createDefaultState() {
+        return {
+          users: ensureDefaultUsers(DEFAULT_USERS),
+          orders: [
+            {
+              id: 'ord-1001',
+              client: 'Андрій',
+              model: 'iPhone 13 Pro',
+              imei: '4821',
+              kit: 'Корпус, екран',
+              defect: 'Швидко розряджається АКБ',
+              status: 'В роботі',
+              paid: false,
+              stockDeducted: false,
+              services: [{ name: 'Заміна АКБ', price: 1350 }],
+              parts: [{ partId: 'p-akb-7', name: 'АКБ iPhone 13 Pro', qty: 1, cost: 0 }],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t01',
+              client: 'Андрій',
+              model: 'iPhone 15 Pro Max',
+              imei: '7741',
+              kit: 'Тільки телефон',
+              defect: 'Розбите скло дисплея',
+              status: 'Готово',
+              paid: false,
+              stockDeducted: true,
+              services: [{ name: 'Переклей', price: 3600 }],
+              parts: [{ partId: 'p-glass-16', name: 'Скло для переклею iPhone 15 Pro Max', qty: 1, cost: 0 }],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t02',
+              client: 'Артем',
+              model: 'iPhone 14 Pro',
+              imei: '3392',
+              kit: 'Чохол',
+              defect: 'Не працює Face ID після падіння',
+              status: 'В роботі',
+              paid: false,
+              stockDeducted: false,
+              services: [{ name: 'Ремонт Face ID', price: 2200 }],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t03',
+              client: 'Андрій',
+              model: 'iPhone 12',
+              imei: '1054',
+              kit: 'Корпус, коробка',
+              defect: 'Тріщина на задньому склі, знос АКБ',
+              status: 'Готово',
+              paid: false,
+              stockDeducted: true,
+              services: [
+                { name: 'Заміна заднього скла', price: 1200 },
+                { name: 'Заміна АКБ', price: 1250 }
+              ],
+              parts: [{ partId: 'p-akb-2', name: 'АКБ iPhone 12', qty: 1, cost: 0 }],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t04',
+              client: 'Артем',
+              model: 'iPhone 13',
+              imei: '8820',
+              kit: 'Тільки телефон',
+              defect: 'Потрібна поліровка екрану та заміна лінзи камери',
+              status: 'Прийнято',
+              paid: false,
+              stockDeducted: false,
+              services: [
+                { name: 'Поліровка', price: 1000 },
+                { name: 'Заміна лінзи камери', price: 700 }
+              ],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t05',
+              client: 'Андрій',
+              model: 'iPhone 15',
+              imei: '5619',
+              kit: 'Чохол, скло',
+              defect: 'Заміна корпусу після удару',
+              status: 'Очікує запчастину',
+              paid: false,
+              stockDeducted: false,
+              services: [
+                { name: 'Заміна корпусу', price: 600 },
+                { name: 'Накрут', price: 100 }
+              ],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t06',
+              client: 'Артем',
+              model: 'iPhone 14 Pro Max',
+              imei: '9043',
+              kit: 'Тільки телефон',
+              defect: 'Не включається, потрібна діагностика та ремонт плати',
+              status: 'Готово',
+              paid: false,
+              stockDeducted: true,
+              services: [{ name: 'Плата', price: 3200 }],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t07',
+              client: 'Олег (клієнт)',
+              model: 'iPhone 12 Pro Max',
+              imei: '2187',
+              kit: 'Тільки телефон',
+              defect: 'Хрипить верхній динамік, потрібна чистка камери',
+              status: 'Архів (Оплачено)',
+              paid: true,
+              stockDeducted: true,
+              services: [
+                { name: 'Заміна верхнього динаміка', price: 950 },
+                { name: 'Чистка камери', price: 400 }
+              ],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t08',
+              client: 'Андрій',
+              model: 'iPhone 16 Pro',
+              imei: '6530',
+              kit: 'Коробка, чохол',
+              defect: 'Розбите заднє скло',
+              status: 'Готово',
+              paid: false,
+              stockDeducted: true,
+              services: [{ name: 'Заміна заднього скла', price: 1450 }],
+              parts: [],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t09',
+              client: 'Артем',
+              model: 'iPhone 13 Pro Max',
+              imei: '4412',
+              kit: 'Тільки телефон',
+              defect: 'Переклей скла та заміна чіпа (оріг. деталь)',
+              status: 'В роботі',
+              paid: false,
+              stockDeducted: false,
+              services: [
+                { name: 'Переклей', price: 2000 },
+                { name: 'Чіп (оріг. деталь)', price: 1000 }
+              ],
+              parts: [{ partId: 'p-glass-8', name: 'Скло для переклею iPhone 13 Pro Max', qty: 1, cost: 0 }],
+              createdAt: new Date().toISOString()
+            },
+            {
+              id: 'ord-t10',
+              client: 'Олена (клієнт)',
+              model: 'iPhone 14 Plus',
+              imei: '7305',
+              kit: 'Чохол',
+              defect: 'Розбита фронтальна камера та скло камери',
+              status: 'Прийнято',
+              paid: false,
+              stockDeducted: false,
+              services: [
+                { name: 'Заміна фронтальної камери', price: 1800 },
+                { name: 'Заміна скла камери', price: 400 }
+              ],
+              parts: [],
+              createdAt: new Date().toISOString()
+            }
+          ],
+          parts: buildDefaultParts(),
+          services: buildDefaultServices(),
+          settings: { webhookUrl: '' }
+        };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Не вдалося зберегти дані локально', 'error');
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            var seeded = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          var parsed = JSON.parse(raw);
+          var def = createDefaultState();
+          var merged = {
+            users: ensureDefaultUsers(parsed && parsed.users),
+            orders: Array.isArray(parsed && parsed.orders) ? parsed.orders : def.orders,
+            parts: Array.isArray(parsed && parsed.parts) && parsed.parts.length ? parsed.parts : def.parts,
+            services: Array.isArray(parsed && parsed.services) && parsed.services.length ? parsed.services : def.services,
+            settings: (parsed && parsed.settings && typeof parsed.settings === 'object') ? parsed.settings : { webhookUrl: '' }
+          };
+          var existingSvcNames = {};
+          merged.services.forEach(function (s) { if (s && s.name) existingSvcNames[s.name] = true; });
+          def.services.forEach(function (s) {
+            if ((s.id === 's-f12' || s.id === 's-f13') && !existingSvcNames[s.name]) {
+              merged.services.push(s);
+            }
+          });
+          var existingPartNames = {};
+          merged.parts.forEach(function (p) { if (p && p.name) existingPartNames[p.name] = true; });
+          var defaultCostByName = {};
+          def.parts.forEach(function (p) {
+            defaultCostByName[p.name] = p.cost;
+            if ((p.id.indexOf('p-akb-11-') === 0 || p.id.indexOf('p-glass-11-') === 0 || p.id.indexOf('p-bg-') === 0 || p.id.indexOf('p-disp-') === 0) && !existingPartNames[p.name]) {
+              merged.parts.push(p);
+            }
+          });
+          merged.parts.forEach(function (p) {
+            if ((p && (p.category === 'Заднє скло' || p.category === 'АКБ')) && (!p.cost || Number(p.cost) === 0) && defaultCostByName[p.name]) {
+              p.cost = defaultCostByName[p.name];
+            }
+            if (p && p.category === 'Скло' && (!p.cost || Number(p.cost) === 0)) {
+              p.cost = 300;
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+          return merged;
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      var state = loadState();
+      var currentUser = null;
+      var activeTab = 'dashboard';
+      var ordersFilter = 'active';
+      var ordersQuery = '';
+      var clientOrdersQuery = '';
+      var partsCategory = 'Всі';
+      var partsQuery = '';
+      var showAllPartsInOrder = false;
+      var modalServices = [];
+      var modalParts = [];
+      var editingOriginalParts = [];
+      var editingWasDeducted = false;
+      var selectedOrderIds = new Set();
+
+      function isReportableStatus(st) {
+        return st === 'Готово' || st === 'Архів (Оплачено)';
+      }
+
+      function renderReportToolbar() {
+        var count = selectedOrderIds.size;
+        return '<div class="report-toolbar">' +
+          '<button type="button" class="btn btn-secondary btn-sm btn-select-all-ready">Вибрати всі готові</button>' +
+          (count > 0
+            ? '<button type="button" class="btn btn-secondary btn-sm btn-clear-selection">Зняти вибір</button>' +
+              '<button type="button" class="btn btn-primary btn-sm btn-generate-pdf">Сформувати PDF-звіт (' + count + ')</button>'
+            : '<span class="text-xs text-muted">Позначте замовлення зі статусом «Готово» або «Архів (Оплачено)» для PDF-звіту</span>') +
+          '</div>';
+      }
+
+      function bindReportToolbarAndCheckboxes(container, visibleOrders) {
+        container.querySelectorAll('.order-chk').forEach(function (chk) {
+          chk.addEventListener('change', function () {
+            if (chk.checked) selectedOrderIds.add(chk.dataset.id);
+            else selectedOrderIds.delete(chk.dataset.id);
+            renderApp();
+          });
+        });
+        var selAllBtn = container.querySelector('.btn-select-all-ready');
+        if (selAllBtn) {
+          selAllBtn.addEventListener('click', function () {
+            var added = 0;
+            visibleOrders.forEach(function (o) {
+              if (o.status === 'Готово') {
+                selectedOrderIds.add(o.id);
+                added++;
+              }
+            });
+            if (!added) showToast('Серед видимих замовлень немає зі статусом «Готово»', 'error');
+            renderApp();
+          });
+        }
+        var clearBtn = container.querySelector('.btn-clear-selection');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            selectedOrderIds.clear();
+            renderApp();
+          });
+        }
+        var pdfBtn = container.querySelector('.btn-generate-pdf');
+        if (pdfBtn) {
+          pdfBtn.addEventListener('click', openPdfReportModal);
+        }
+      }
+
+      function openPdfReportModal() {
+        var selected = state.orders.filter(function (o) { return selectedOrderIds.has(o.id); });
+        if (!selected.length) {
+          showToast('Оберіть хоча б одне замовлення для звіту', 'error');
+          return;
+        }
+        var clients = {};
+        selected.forEach(function (o) { clients[o.client || 'Інший клієнт'] = true; });
+        var clientKeys = Object.keys(clients);
+        var clientLabel = clientKeys.length === 1 ? clientKeys[0] : 'Кілька клієнтів';
+        var dateStr = new Date().toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        var totalWork = 0;
+
+        var rowsHtml = selected.map(function (o, idx) {
+          var t = calcOrder(o);
+          totalWork += t.work;
+          var svcs = (o.services || []).map(function (s) {
+            return '<div>' + esc(s.name) + ' — ' + fmtMoney(s.price) + '</div>';
+          }).join('') || '—';
+          return '<tr>' +
+            '<td style="width:42px; text-align:center;">' + (idx + 1) + '</td>' +
+            '<td><strong>' + esc(o.model) + '</strong><div style="font-size:11.5px; color:#475569;">IMEI: ' + esc(o.imei) + '</div></td>' +
+            '<td style="line-height:1.5;">' + svcs + '</td>' +
+            '<td style="text-align:right; font-weight:700; white-space:nowrap;">' + fmtMoney(t.work) + '</td>' +
+            '</tr>';
+        }).join('');
+
+        document.getElementById('pdf-report-content').innerHTML =
+          '<div class="pdf-header">' +
+            '<div>' +
+              '<div class="pdf-title">FixFlow CRM — Звіт про виконані роботи</div>' +
+              '<div style="font-size:12.5px; color:#475569; margin-top:4px;">Клієнт: <strong>' + esc(clientLabel) + '</strong></div>' +
+            '</div>' +
+            '<div class="pdf-meta">' +
+              '<div>Дата: <strong>' + esc(dateStr) + '</strong></div>' +
+              '<div>Кількість телефонів: <strong>' + selected.length + '</strong></div>' +
+            '</div>' +
+          '</div>' +
+          '<table class="pdf-table">' +
+            '<thead><tr>' +
+              '<th style="width:42px; text-align:center;">№</th>' +
+              '<th>Телефон (модель / IMEI)</th>' +
+              '<th>Виконані роботи</th>' +
+              '<th style="text-align:right; width:150px;">Вартість робіт (грн)</th>' +
+            '</tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+          '<div class="pdf-total-row">Загальна вартість за роботу: ' + fmtMoney(totalWork) + '</div>';
+
+        document.getElementById('pdf-modal').classList.remove('hidden');
+      }
+
+      document.getElementById('close-pdf-modal').addEventListener('click', function () {
+        document.getElementById('pdf-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-close-pdf').addEventListener('click', function () {
+        document.getElementById('pdf-modal').classList.add('hidden');
+      });
+      document.getElementById('btn-print-pdf').addEventListener('click', function () {
+        window.print();
+      });
+
+      function getAvailableStockForOrder(partId) {
+        var found = state.parts.find(function (p) { return p.id === partId; });
+        var baseStock = found ? Math.max(0, Number(found.qty) || 0) : 0;
+        var origQty = 0;
+        if (editingWasDeducted) {
+          editingOriginalParts.forEach(function (op) {
+            if (op && op.partId === partId) {
+              origQty += Math.max(1, Number(op.qty) || 1);
+            }
+          });
+        }
+        return baseStock + origQty;
+      }
+
+      function getTotalRequestedQty(partId, excludeIndex) {
+        var total = 0;
+        modalParts.forEach(function (p, i) {
+          if (i !== excludeIndex && p && p.partId === partId) {
+            total += Math.max(1, Number(p.qty) || 1);
+          }
+        });
+        return total;
+      }
+
+      function esc(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fmtMoney(n) {
+        return Math.round(Number(n) || 0).toLocaleString('uk-UA') + ' грн';
+      }
+
+      function showToast(msg, type) {
+        try {
+          var box = document.getElementById('toast-container');
+          if (!box) return;
+          var el = document.createElement('div');
+          el.className = 'toast ' + (type || '');
+          el.textContent = msg;
+          box.appendChild(el);
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 3200);
+        } catch (err) {}
+      }
+
+      function copyText(text, successMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(successMsg || 'Скопійовано!', 'success');
+        } catch (err) {
+          showToast('Не вдалося скопіювати', 'error');
+        }
+      }
+
+      function isDeductedStatus(st) {
+        return st === 'Готово' || st === 'Архів (Оплачено)';
+      }
+
+      function isArchiveStatus(st) {
+        return st === 'Архів (Оплачено)';
+      }
+
+      function statusClass(st) {
+        if (st === 'Прийнято') return 'st-accepted';
+        if (st === 'В роботі') return 'st-work';
+        if (st === 'Очікує запчастину') return 'st-wait';
+        if (st === 'Готово') return 'st-done';
+        return 'st-archive';
+      }
+
+      function calcOrder(o) {
+        var work = 0;
+        var cost = 0;
+        var passThrough = 0;
+        (o.services || []).forEach(function (s) {
+          var p = Number(s.price) || 0;
+          work += p;
+          if (String(s.name || '').trim().toLowerCase() === 'плата') {
+            passThrough += p;
+          }
+        });
+        (o.parts || []).forEach(function (p) {
+          var q = Math.max(1, Number(p.qty) || 1);
+          cost += (Number(p.cost) || 0) * q;
+        });
+        return { work: work, cost: cost, profit: work - cost - passThrough };
+      }
+
+      function adjustStock(partsArr, delta) {
+        var totalQty = 0;
+        (partsArr || []).forEach(function (item) {
+          if (!item || !item.partId) return;
+          var qty = Math.max(1, Number(item.qty) || 1);
+          var found = state.parts.find(function (p) { return p.id === item.partId; });
+          if (found) {
+            found.qty = Math.max(0, (Number(found.qty) || 0) + delta * qty);
+            totalQty += qty;
+          }
+        });
+        return totalQty;
+      }
+
+      function resolveModelPrice(svc, modelName) {
+        if (!svc || svc.type !== 'model') return Number(svc && svc.price) || 0;
+        var shortName = String(modelName || '').replace(/^iPhone\s+/i, '').trim();
+        var mp = svc.modelPrices || {};
+        if (Object.prototype.hasOwnProperty.call(mp, shortName)) {
+          return Number(mp[shortName]) || 0;
+        }
+        return 0;
+      }
+
+      function buildLowStockOrderText() {
+        var low = state.parts.filter(function (p) { return (Number(p.qty) || 0) < 3; });
+        if (!low.length) return '';
+        var lines = ['Замовлення постачальнику (дозамовити до мінімуму 3 шт.):'];
+        low.forEach(function (p, i) {
+          var need = Math.max(0, 3 - (Number(p.qty) || 0));
+          lines.push((i + 1) + '. ' + p.name + ' — замовити: ' + need + ' шт.');
+        });
+        return lines.join('\n');
+      }
+
+      // ================= AUTHENTICATION =================
+      function handleLogin() {
+        try {
+          var pinEl = document.getElementById('login-pin');
+          var errEl = document.getElementById('login-error');
+          var entered = normalizePin(pinEl ? pinEl.value : '');
+          if (!entered) {
+            errEl.textContent = 'Введіть пароль.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          state.users = ensureDefaultUsers(state.users);
+          var found = state.users.find(function (u) {
+            return normalizePin(u.pin) === entered;
+          });
+          if (!found) {
+            errEl.textContent = 'Невірний пароль. Спробуйте ще раз.';
+            errEl.classList.remove('hidden');
+            if (pinEl) {
+              pinEl.value = '';
+              pinEl.focus();
+            }
+            return;
+          }
+          currentUser = found;
+          errEl.classList.add('hidden');
+          if (pinEl) pinEl.value = '';
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('app-screen').classList.remove('hidden');
+          document.getElementById('app-screen').style.display = 'flex';
+          document.getElementById('user-badge').textContent = found.role === 'admin' ? found.name : ('Клієнт: ' + found.name);
+          activeTab = found.role === 'admin' ? 'dashboard' : 'client_orders';
+          renderNav();
+          renderApp();
+        } catch (err) {
+          var errBox = document.getElementById('login-error');
+          if (errBox) {
+            errBox.textContent = 'Помилка входу: ' + (err && err.message ? err.message : 'невідома помилка');
+            errBox.classList.remove('hidden');
+          }
+        }
+      }
+
+      document.getElementById('login-btn').addEventListener('click', handleLogin);
+      document.getElementById('login-pin').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleLogin();
+        }
+      });
+      document.getElementById('logout-btn').addEventListener('click', function () {
+        currentUser = null;
+        selectedOrderIds.clear();
+        document.getElementById('app-screen').classList.add('hidden');
+        document.getElementById('app-screen').style.display = 'none';
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('login-pin').focus();
+      });
+
+      // ================= NAVIGATION & RENDER =================
+      function renderNav() {
+        try {
+          var nav = document.getElementById('nav-bar');
+          if (!currentUser || !nav) return;
+          var tabs = currentUser.role === 'admin'
+            ? [
+                { id: 'dashboard', label: 'Дашборд' },
+                { id: 'orders', label: 'Замовлення' },
+                { id: 'parts', label: 'Склад запчастин' },
+                { id: 'services', label: 'Послуги та прайс' },
+                { id: 'users', label: 'Користувачі' },
+                { id: 'settings', label: 'Налаштування' }
+              ]
+            : [{ id: 'client_orders', label: 'Мої замовлення' }];
+
+          nav.innerHTML = tabs.map(function (t) {
+            return '<button type="button" class="nav-tab ' + (activeTab === t.id ? 'active' : '') + '" data-tab="' + t.id + '">' + t.label + '</button>';
+          }).join('');
+
+          nav.querySelectorAll('.nav-tab').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeTab = btn.dataset.tab;
+              renderNav();
+              renderApp();
+            });
+          });
+        } catch (err) {
+          showToast('Помилка навігації', 'error');
+        }
+      }
+
+      function renderApp() {
+        try {
+          var main = document.getElementById('main-content');
+          if (!currentUser || !main) return;
+          if (currentUser.role !== 'admin') {
+            renderClientOrders(main);
+            return;
+          }
+          if (activeTab === 'dashboard') renderDashboard(main);
+          else if (activeTab === 'orders') renderOrders(main);
+          else if (activeTab === 'parts') renderParts(main);
+          else if (activeTab === 'services') renderServices(main);
+          else if (activeTab === 'users') renderUsers(main);
+          else if (activeTab === 'settings') renderSettings(main);
+          else renderDashboard(main);
+        } catch (err) {
+          showToast('Помилка відображення: ' + (err && err.message ? err.message : ''), 'error');
+        }
+      }
+
+      function bindStatusDropdowns(container) {
+        container.querySelectorAll('.status-select').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            try {
+              var ord = state.orders.find(function (o) { return o.id === sel.dataset.orderId; });
+              if (!ord) return;
+              var newStatus = sel.value;
+              if (ord.status === newStatus) return;
+
+              var wasDed = Boolean(ord.stockDeducted);
+              var nowDed = isDeductedStatus(newStatus);
+              var msg = 'Статус змінено: ' + newStatus;
+
+              if (!wasDed && nowDed) {
+                var deducted = adjustStock(ord.parts, -1);
+                ord.stockDeducted = true;
+                if (deducted > 0) msg = 'Статус: ' + newStatus + '. Автоматично списано: ' + deducted + ' шт.';
+              } else if (wasDed && !nowDed) {
+                var restored = adjustStock(ord.parts, +1);
+                ord.stockDeducted = false;
+                if (restored > 0) msg = 'Статус: ' + newStatus + '. Повернено на склад: ' + restored + ' шт.';
+              }
+
+              ord.status = newStatus;
+              if (newStatus === 'Архів (Оплачено)') ord.paid = true;
+              saveState();
+              showToast(msg, 'success');
+              renderApp();
+            } catch (err) {
+              showToast('Помилка зміни статусу', 'error');
+            }
+          });
+        });
+      }
+
+      function bindOrderButtons(container) {
+        container.querySelectorAll('.btn-edit-order').forEach(function (btn) {
+          btn.addEventListener('click', function () { openOrderModal(btn.dataset.id); });
+        });
+        container.querySelectorAll('.btn-del-order').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            try {
+              var ord = state.orders.find(function (o) { return o.id === btn.dataset.id; });
+              if (!ord) return;
+              var restored = ord.stockDeducted ? adjustStock(ord.parts, +1) : 0;
+              state.orders = state.orders.filter(function (o) { return o.id !== btn.dataset.id; });
+              saveState();
+              showToast(restored > 0 ? 'Замовлення видалено. Повернено на склад: ' + restored + ' шт.' : 'Замовлення видалено', 'success');
+              renderApp();
+            } catch (err) {
+              showToast('Помилка видалення замовлення', 'error');
+            }
+          });
+        });
+      }
+
+      function renderOrdersTable(list, isAdmin) {
+        if (!list.length) {
+          return '<div class="card text-muted" style="text-align:center; padding:28px;">Замовлень поки немає</div>';
+        }
+        var rows = list.map(function (o) {
+          var t = calcOrder(o);
+          var svcs = isAdmin
+            ? ((o.services || []).map(function (s) { return esc(s.name); }).join(', ') || '—')
+            : ((o.services || []).map(function (s) { return '<div>' + esc(s.name) + ' — <strong>' + fmtMoney(s.price) + '</strong></div>'; }).join('') || '—');
+          var hasLinkedParts = (o.parts || []).some(function (p) { return p && p.partId; });
+          var dedBadge = (isAdmin && o.stockDeducted && hasLinkedParts)
+            ? '<div class="mt-1"><span class="badge st-done" style="font-size:10.5px; padding:2px 8px;">Списано зі складу</span></div>'
+            : '';
+          var payBadge = !isAdmin
+            ? '<div class="mt-1"><span class="badge ' + (o.paid ? 'st-done' : 'st-work') + '" style="font-size:10.5px; padding:2px 8px;">' + (o.paid ? 'Оплачено' : 'Не оплачено') + '</span></div>'
+            : '';
+          var statusHtml = isAdmin
+            ? '<select class="status-select ' + statusClass(o.status) + '" data-order-id="' + esc(o.id) + '">' +
+                STATUSES.map(function (st) {
+                  return '<option value="' + esc(st) + '" ' + (o.status === st ? 'selected' : '') + '>' + esc(st) + '</option>';
+                }).join('') +
+              '</select>' + dedBadge
+            : '<span class="badge ' + statusClass(o.status) + '">' + esc(o.status) + '</span>' + payBadge;
+
+          var chkCell = isAdmin
+            ? '<td style="width:38px; text-align:center;">' +
+                (isReportableStatus(o.status)
+                  ? '<input type="checkbox" class="order-chk" data-id="' + esc(o.id) + '" ' + (selectedOrderIds.has(o.id) ? 'checked' : '') + ' />'
+                  : '') +
+              '</td>'
+            : '';
+
+          return '<tr>' +
+            chkCell +
+            '<td><div class="font-bold">' + esc(o.model) + '</div><div class="text-xs text-muted mono">IMEI: ' + esc(o.imei) + '</div></td>' +
+            (isAdmin ? '<td>' + esc(o.client) + (o.paid ? '<div class="text-xs text-success">Оплачено</div>' : '') + '</td>' : '') +
+            '<td class="text-sm">' + svcs + '</td>' +
+            (isAdmin
+              ? '<td><div class="font-bold">' + fmtMoney(t.work) + '</div><div class="text-xs text-muted">Прибуток: <span class="text-success">' + fmtMoney(t.profit) + '</span> (зак. ' + fmtMoney(t.cost) + ')</div></td>'
+              : '<td><div class="font-bold">' + fmtMoney(t.work) + '</div></td>') +
+            '<td>' + statusHtml + '</td>' +
+            (isAdmin
+              ? '<td style="white-space:nowrap;">' +
+                  '<button type="button" class="btn btn-secondary btn-sm btn-edit-order" data-id="' + esc(o.id) + '">Ред.</button> ' +
+                  '<button type="button" class="btn btn-danger btn-sm btn-del-order" data-id="' + esc(o.id) + '">✕</button>' +
+                '</td>'
+              : '') +
+            '</tr>';
+        }).join('');
+
+        return '<div class="table-wrap"><table><thead><tr>' +
+          (isAdmin ? '<th style="width:38px; text-align:center;">✓</th>' : '') +
+          '<th>Модель / IMEI</th>' +
+          (isAdmin ? '<th>Клієнт</th>' : '') +
+          '<th>Послуги</th>' +
+          '<th>' + (isAdmin ? 'Сума' : 'Загальна вартість') + '</th>' +
+          '<th>Статус</th>' +
+          (isAdmin ? '<th>Дії</th>' : '') +
+          '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+      }
+
+      // ================= DASHBOARD =================
+      function renderDashboard(main) {
+        var active = state.orders.filter(function (o) { return !isArchiveStatus(o.status); });
+        var readyOrDone = state.orders.filter(function (o) { return o.status === 'Готово' || isArchiveStatus(o.status); });
+        var revenue = 0;
+        var profit = 0;
+        state.orders.forEach(function (o) {
+          var t = calcOrder(o);
+          revenue += t.work;
+          profit += t.profit;
+        });
+        var lowStock = state.parts.filter(function (p) { return (Number(p.qty) || 0) < 3; });
+
+        var banner = lowStock.length
+          ? '<div class="alert-banner">' +
+              '<div><strong class="text-danger">Критична недостача запчастин: ' + lowStock.length + ' поз. (&lt; 3 шт.)</strong>' +
+              '<div class="text-xs text-muted mt-1">' + lowStock.map(function (p) {
+                var need = Math.max(0, 3 - (Number(p.qty) || 0));
+                return esc(p.name) + ' (замовити: ' + need + ' шт.)';
+              }).join(' • ') + '</div></div>' +
+              '<button type="button" id="btn-copy-low-dash" class="btn btn-danger btn-sm">Копіювати замовлення постачальнику</button>' +
+            '</div>'
+          : '';
+
+        main.innerHTML =
+          '<div class="page-header">' +
+            '<div><h1 class="page-title">Дашборд</h1><div class="text-sm text-muted">Активні ремонти та швидка зміна статусів</div></div>' +
+            '<button type="button" id="btn-new-order-dash" class="btn btn-primary">+ Нове замовлення</button>' +
+          '</div>' +
+          '<div class="kpi-grid">' +
+            '<div class="kpi-card"><div class="kpi-label">Активні замовлення</div><div class="kpi-value text-info">' + active.length + '</div><div class="kpi-sub">У роботі / прийнято</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Готово / Завершено</div><div class="kpi-value" style="color:#c7d2fe;">' + readyOrDone.length + '</div><div class="kpi-sub">Виконані ремонти</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Виручка</div><div class="kpi-value">' + fmtMoney(revenue) + '</div><div class="kpi-sub">Сума послуг</div></div>' +
+            '<div class="kpi-card"><div class="kpi-label">Чистий прибуток</div><div class="kpi-value text-success">' + fmtMoney(profit) + '</div><div class="kpi-sub">Послуги − закупка</div></div>' +
+          '</div>' +
+          banner +
+          '<h2 class="mb-2" style="font-size:16px; font-weight:700;">Активні замовлення</h2>' +
+          renderReportToolbar() +
+          renderOrdersTable(active, true);
+
+        document.getElementById('btn-new-order-dash').addEventListener('click', function () { openOrderModal(null); });
+        var copyLow = document.getElementById('btn-copy-low-dash');
+        if (copyLow) {
+          copyLow.addEventListener('click', function () {
+            copyText(buildLowStockOrderText(), 'Список недостачі скопійовано!');
+          });
+        }
+        bindStatusDropdowns(main);
+        bindOrderButtons(main);
+        bindReportToolbarAndCheckboxes(main, active);
+      }
+
+      // ================= ORDERS TAB =================
+      function renderOrders(main) {
+        var q = ordersQuery.trim().toLowerCase();
+        var filtered = state.orders.filter(function (o) {
+          var arch = isArchiveStatus(o.status);
+          if (ordersFilter === 'active' && arch) return false;
+          if (ordersFilter === 'archive' && !arch) return false;
+          if (!q) return true;
+          return (
+            String(o.imei || '').toLowerCase().indexOf(q) !== -1 ||
+            String(o.model || '').toLowerCase().indexOf(q) !== -1 ||
+            String(o.client || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
+
+        main.innerHTML =
+          '<div class="page-header">' +
+            '<h1 class="page-title">Замовлення</h1>' +
+            '<button type="button" id="btn-new-order-tab" class="btn btn-primary">+ Нове замовлення</button>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+            '<div class="seg-toggle">' +
+              '<button type="button" class="seg-btn ' + (ordersFilter === 'active' ? 'active' : '') + '" data-mode="active">Активні</button>' +
+              '<button type="button" class="seg-btn ' + (ordersFilter === 'archive' ? 'active' : '') + '" data-mode="archive">Архів (Оплачено)</button>' +
+            '</div>' +
+            '<input id="orders-search" type="text" placeholder="Пошук IMEI, модель, клієнт..." value="' + esc(ordersQuery) + '" style="max-width:280px;" />' +
+          '</div>' +
+          renderReportToolbar() +
+          renderOrdersTable(filtered, true);
+
+        document.getElementById('btn-new-order-tab').addEventListener('click', function () { openOrderModal(null); });
+        main.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            ordersFilter = b.dataset.mode;
+            renderOrders(main);
+          });
+        });
+        var sInput = document.getElementById('orders-search');
+        sInput.addEventListener('input', function () {
+          ordersQuery = sInput.value;
+          renderOrders(main);
+          var el = document.getElementById('orders-search');
+          if (el) {
+            el.focus();
+            el.setSelectionRange(ordersQuery.length, ordersQuery.length);
+          }
+        });
+        bindStatusDropdowns(main);
+        bindOrderButtons(main);
+        bindReportToolbarAndCheckboxes(main, filtered);
+      }
+
+      // ================= PARTS TAB =================
+      function renderParts(main) {
+        var categories = ['Всі', 'АКБ', 'Скло', 'Заднє скло', 'Дисплей', 'Інше'];
+        var q = partsQuery.trim().toLowerCase();
+        var filtered = state.parts.filter(function (p) {
+          if (partsCategory !== 'Всі' && p.category !== partsCategory) return false;
+          if (!q) return true;
+          return (
+            String(p.name || '').toLowerCase().indexOf(q) !== -1 ||
+            String(p.model || '').toLowerCase().indexOf(q) !== -1 ||
+            String(p.category || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
+        var lowCount = state.parts.filter(function (p) { return (Number(p.qty) || 0) < 3; }).length;
+
+        var rows = filtered.map(function (p) {
+          var isLow = (Number(p.qty) || 0) < 3;
+          return '<tr class="' + (isLow ? 'low-stock-row' : '') + '">' +
+            '<td><span class="badge st-accepted">' + esc(p.category || 'Інше') + '</span></td>' +
+            '<td class="font-bold">' + esc(p.name) + '</td>' +
+            '<td class="text-sm text-muted">' + esc(p.model || '—') + '</td>' +
+            '<td style="width:110px;"><input type="number" min="0" class="part-edit-qty" data-id="' + esc(p.id) + '" value="' + (Number(p.qty) || 0) + '" style="padding:6px 8px; text-align:center;" /></td>' +
+            '<td style="width:130px;"><input type="number" min="0" class="part-edit-cost" data-id="' + esc(p.id) + '" value="' + (Number(p.cost) || 0) + '" style="padding:6px 8px;" /></td>' +
+            '<td style="width:64px; text-align:right;"><button type="button" class="btn btn-danger btn-sm btn-del-part" data-id="' + esc(p.id) + '">✕</button></td>' +
+          '</tr>';
+        }).join('');
+
+        main.innerHTML =
+          '<div class="page-header">' +
+            '<div><h1 class="page-title">Склад запчастин</h1><div class="text-sm text-muted">Всього позицій: ' + state.parts.length + (lowCount ? ' • <span class="text-danger">Недостача (&lt;3): ' + lowCount + '</span>' : '') + '</div></div>' +
+            (lowCount ? '<button type="button" id="btn-copy-low-parts" class="btn btn-danger btn-sm">Копіювати замовлення постачальнику</button>' : '') +
+          '</div>' +
+          '<div class="card mb-3">' +
+            '<div class="text-xs text-muted mb-2" style="font-weight:700;">ДОДАТИ ЗАПЧАСТИНУ</div>' +
+            '<div class="grid-3">' +
+              '<div><label>Категорія</label><select id="np-cat"><option value="АКБ">АКБ</option><option value="Скло">Скло</option><option value="Заднє скло">Заднє скло</option><option value="Дисплей">Дисплей</option><option value="Інше">Інше</option></select></div>' +
+              '<div><label>Назва</label><input id="np-name" type="text" placeholder="Наприклад: АКБ iPhone 15 Pro" /></div>' +
+              '<div><label>Модель</label><input id="np-model" type="text" placeholder="iPhone 15 Pro" /></div>' +
+              '<div><label>Кількість (шт.)</label><input id="np-qty" type="number" min="0" value="5" /></div>' +
+              '<div><label>Закупка (грн)</label><input id="np-cost" type="number" min="0" value="0" /></div>' +
+              '<div style="display:flex; align-items:flex-end;"><button type="button" id="btn-add-new-part" class="btn btn-primary w-full">+ Додати на склад</button></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+            '<div class="seg-toggle">' +
+              categories.map(function (c) {
+                return '<button type="button" class="seg-btn ' + (partsCategory === c ? 'active' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+              }).join('') +
+            '</div>' +
+            '<input id="parts-search" type="text" placeholder="Пошук по моделі телефону..." value="' + esc(partsQuery) + '" style="max-width:260px;" />' +
+          '</div>' +
+          (filtered.length
+            ? '<div class="table-wrap"><table><thead><tr><th>Категорія</th><th>Назва</th><th>Модель</th><th>Залишок</th><th>Закупка (грн)</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+            : '<div class="card text-muted" style="text-align:center; padding:24px;">Запчастин не знайдено</div>');
+
+        var copyLowBtn = document.getElementById('btn-copy-low-parts');
+        if (copyLowBtn) {
+          copyLowBtn.addEventListener('click', function () {
+            copyText(buildLowStockOrderText(), 'Список недостачі скопійовано!');
+          });
+        }
+        document.getElementById('btn-add-new-part').addEventListener('click', function () {
+          var name = document.getElementById('np-name').value.trim();
+          if (!name) { showToast('Введіть назву запчастини', 'error'); return; }
+          state.parts.unshift({
+            id: uid('p'),
+            category: document.getElementById('np-cat').value,
+            name: name,
+            model: document.getElementById('np-model').value.trim(),
+            qty: Math.max(0, Number(document.getElementById('np-qty').value) || 0),
+            cost: Math.max(0, Number(document.getElementById('np-cost').value) || 0)
+          });
+          saveState();
+          showToast('Запчастину додано на склад', 'success');
+          renderParts(main);
+        });
+        main.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            partsCategory = b.dataset.cat;
+            renderParts(main);
+          });
+        });
+        var pSearch = document.getElementById('parts-search');
+        pSearch.addEventListener('input', function () {
+          partsQuery = pSearch.value;
+          renderParts(main);
+          var el = document.getElementById('parts-search');
+          if (el) {
+            el.focus();
+            el.setSelectionRange(partsQuery.length, partsQuery.length);
+          }
+        });
+        main.querySelectorAll('.part-edit-qty').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var p = state.parts.find(function (x) { return x.id === inp.dataset.id; });
+            if (p) {
+              p.qty = Math.max(0, Number(inp.value) || 0);
+              saveState();
+              renderParts(main);
+            }
+          });
+        });
+        main.querySelectorAll('.part-edit-cost').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var p = state.parts.find(function (x) { return x.id === inp.dataset.id; });
+            if (p) {
+              p.cost = Math.max(0, Number(inp.value) || 0);
+              saveState();
+              showToast('Закупку оновлено', 'success');
+            }
+          });
+        });
+        main.querySelectorAll('.btn-del-part').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.parts = state.parts.filter(function (x) { return x.id !== btn.dataset.id; });
+            saveState();
+            showToast('Запчастину видалено', 'success');
+            renderParts(main);
+          });
+        });
+      }
+
+      // ================= SERVICES TAB =================
+      function renderServices(main) {
+        var rows = state.services.map(function (s) {
+          var typeLabel = s.type === 'model' ? 'За моделлю' : (s.type === 'manual' ? 'Ручна ціна' : 'Фіксована');
+          var priceCell = s.type === 'fixed'
+            ? '<input type="number" min="0" class="svc-edit-price" data-id="' + esc(s.id) + '" value="' + (Number(s.price) || 0) + '" style="width:120px; padding:6px 8px;" />'
+            : (s.type === 'manual' ? '<span class="text-xs text-warning">Вводиться вручну</span>' : '<span class="text-xs text-info">Авто за моделлю (' + Object.keys(s.modelPrices || {}).length + ' поз.)</span>');
+          return '<tr>' +
+            '<td class="font-bold">' + esc(s.name) + '</td>' +
+            '<td><span class="badge ' + (s.type === 'model' ? 'st-archive' : (s.type === 'manual' ? 'st-work' : 'st-done')) + '">' + typeLabel + '</span></td>' +
+            '<td>' + priceCell + '</td>' +
+            '<td style="width:64px; text-align:right;"><button type="button" class="btn btn-danger btn-sm btn-del-svc" data-id="' + esc(s.id) + '">✕</button></td>' +
+          '</tr>';
+        }).join('');
+
+        main.innerHTML =
+          '<div class="page-header"><h1 class="page-title">Послуги та прайс</h1></div>' +
+          '<div class="card mb-3">' +
+            '<div class="text-xs text-muted mb-2" style="font-weight:700;">ДОДАТИ ПОСЛУГУ</div>' +
+            '<div class="grid-3">' +
+              '<div><label>Назва послуги</label><input id="ns-name" type="text" placeholder="Наприклад: Чистка роз\'єму" /></div>' +
+              '<div><label>Тип ціни</label><select id="ns-type"><option value="fixed">Фіксована</option><option value="manual">Ручна ціна</option></select></div>' +
+              '<div><label>Ціна (грн)</label><input id="ns-price" type="number" min="0" value="0" /></div>' +
+            '</div>' +
+            '<div class="mt-2"><button type="button" id="btn-add-new-svc" class="btn btn-primary btn-sm">+ Додати послугу</button></div>' +
+          '</div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Назва</th><th>Тип</th><th>Вартість</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+        document.getElementById('btn-add-new-svc').addEventListener('click', function () {
+          var name = document.getElementById('ns-name').value.trim();
+          if (!name) { showToast('Введіть назву послуги', 'error'); return; }
+          state.services.push({
+            id: uid('s'),
+            name: name,
+            type: document.getElementById('ns-type').value,
+            price: Math.max(0, Number(document.getElementById('ns-price').value) || 0),
+            modelPrices: {}
+          });
+          saveState();
+          showToast('Послугу додано', 'success');
+          renderServices(main);
+        });
+        main.querySelectorAll('.svc-edit-price').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var s = state.services.find(function (x) { return x.id === inp.dataset.id; });
+            if (s) {
+              s.price = Math.max(0, Number(inp.value) || 0);
+              saveState();
+              showToast('Ціну оновлено', 'success');
+            }
+          });
+        });
+        main.querySelectorAll('.btn-del-svc').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.services = state.services.filter(function (x) { return x.id !== btn.dataset.id; });
+            saveState();
+            showToast('Послугу видалено', 'success');
+            renderServices(main);
+          });
+        });
+      }
+
+      // ================= USERS TAB =================
+      function renderUsers(main) {
+        var rows = state.users.map(function (u) {
+          return '<tr>' +
+            '<td><input type="text" class="usr-edit-name" data-id="' + esc(u.id) + '" value="' + esc(u.name) + '" style="padding:6px 8px;" /></td>' +
+            '<td style="width:140px;"><input type="text" class="usr-edit-pin mono" data-id="' + esc(u.id) + '" value="' + esc(u.pin) + '" style="padding:6px 8px;" /></td>' +
+            '<td style="width:160px;"><select class="usr-edit-role" data-id="' + esc(u.id) + '" style="padding:6px 8px;">' +
+              '<option value="admin" ' + (u.role === 'admin' ? 'selected' : '') + '>Адмін / Майстер</option>' +
+              '<option value="client" ' + (u.role === 'client' ? 'selected' : '') + '>Клієнт</option>' +
+            '</select></td>' +
+            '<td style="width:64px; text-align:right;">' +
+              (u.id === 'u1' ? '' : '<button type="button" class="btn btn-danger btn-sm btn-del-usr" data-id="' + esc(u.id) + '">✕</button>') +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        main.innerHTML =
+          '<div class="page-header"><h1 class="page-title">Користувачі та паролі</h1></div>' +
+          '<div class="card mb-3">' +
+            '<div class="text-xs text-muted mb-2" style="font-weight:700;">ДОДАТИ КОРИСТУВАЧА</div>' +
+            '<div class="grid-3">' +
+              '<div><label>Ім\'я</label><input id="nu-name" type="text" placeholder="Ім\'я клієнта" /></div>' +
+              '<div><label>Пароль (PIN)</label><input id="nu-pin" type="text" placeholder="4567" class="mono" /></div>' +
+              '<div><label>Роль</label><select id="nu-role"><option value="client">Клієнт</option><option value="admin">Адмін / Майстер</option></select></div>' +
+            '</div>' +
+            '<div class="mt-2"><button type="button" id="btn-add-new-usr" class="btn btn-primary btn-sm">+ Додати користувача</button></div>' +
+          '</div>' +
+          '<div class="table-wrap"><table><thead><tr><th>Ім\'я</th><th>Пароль (PIN)</th><th>Роль</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+
+        document.getElementById('btn-add-new-usr').addEventListener('click', function () {
+          var name = document.getElementById('nu-name').value.trim();
+          var pin = normalizePin(document.getElementById('nu-pin').value);
+          if (!name || !pin) { showToast('Вкажіть ім\'я та пароль', 'error'); return; }
+          state.users.push({ id: uid('u'), name: name, pin: pin, role: document.getElementById('nu-role').value });
+          saveState();
+          showToast('Користувача додано', 'success');
+          renderUsers(main);
+        });
+        main.querySelectorAll('.usr-edit-name').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var u = state.users.find(function (x) { return x.id === inp.dataset.id; });
+            if (u) { u.name = inp.value.trim() || u.name; saveState(); showToast('Ім\'я збережено', 'success'); }
+          });
+        });
+        main.querySelectorAll('.usr-edit-pin').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var u = state.users.find(function (x) { return x.id === inp.dataset.id; });
+            if (u) { u.pin = normalizePin(inp.value) || u.pin; saveState(); showToast('Пароль збережено', 'success'); }
+          });
+        });
+        main.querySelectorAll('.usr-edit-role').forEach(function (sel) {
+          sel.addEventListener('change', function () {
+            var u = state.users.find(function (x) { return x.id === sel.dataset.id; });
+            if (u) { u.role = sel.value; saveState(); showToast('Роль оновлено', 'success'); }
+          });
+        });
+        main.querySelectorAll('.btn-del-usr').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.users = state.users.filter(function (x) { return x.id !== btn.dataset.id; });
+            saveState();
+            showToast('Користувача видалено', 'success');
+            renderUsers(main);
+          });
+        });
+      }
+
+      // ================= CLIENT VIEW =================
+      function renderClientOrders(main) {
+        var q = clientOrdersQuery.trim().toLowerCase();
+        var mine = state.orders.filter(function (o) {
+          if (o.client !== currentUser.name) return false;
+          if (!q) return true;
+          return (
+            String(o.imei || '').toLowerCase().indexOf(q) !== -1 ||
+            String(o.model || '').toLowerCase().indexOf(q) !== -1
+          );
+        });
+        var active = mine.filter(function (o) { return !isArchiveStatus(o.status); });
+        var archived = mine.filter(function (o) { return isArchiveStatus(o.status); });
+
+        main.innerHTML =
+          '<div class="page-header">' +
+            '<div><h1 class="page-title">Мої замовлення</h1><div class="text-sm text-muted">Вітаємо, ' + esc(currentUser.name) + '</div></div>' +
+            '<input id="client-orders-search" type="text" placeholder="Пошук по IMEI або моделі..." value="' + esc(clientOrdersQuery) + '" style="max-width:260px;" />' +
+          '</div>' +
+          '<h2 class="mb-2" style="font-size:15px; font-weight:700;">Активні (' + active.length + ')</h2>' +
+          renderOrdersTable(active, false) +
+          '<h2 class="mt-3 mb-2" style="font-size:15px; font-weight:700;">Архів (' + archived.length + ')</h2>' +
+          renderOrdersTable(archived, false);
+
+        var cSearch = document.getElementById('client-orders-search');
+        if (cSearch) {
+          cSearch.addEventListener('input', function () {
+            clientOrdersQuery = cSearch.value;
+            renderClientOrders(main);
+            var el = document.getElementById('client-orders-search');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(clientOrdersQuery.length, clientOrdersQuery.length);
+            }
+          });
+        }
+      }
+
+      function renderSettings(main) {
+        var gasCode = [
+          'function doPost(e) {',
+          '  var data = JSON.parse(e.postData.contents);',
+          '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
+          '  writeSheet(ss, "Orders", ["ID","Клієнт","Модель","IMEI","Статус","Оплачено","Послуги","Робота","Закупка","Прибуток"],',
+          '    (data.orders || []).map(function(o) {',
+          '      var work = (o.services || []).reduce(function(s,x){ return s + (Number(x.price)||0); }, 0);',
+          '      var cost = (o.parts || []).reduce(function(s,x){ return s + (Number(x.cost)||0) * Math.max(1, Number(x.qty)||1); }, 0);',
+          '      return [o.id, o.client, o.model, o.imei, o.status, o.paid ? "Так" : "Ні", (o.services||[]).map(function(s){return s.name;}).join(", "), work, cost, work - cost];',
+          '    }));',
+          '  writeSheet(ss, "Parts", ["ID","Категорія","Назва","Модель","Кількість","Закупка"],',
+          '    (data.parts || []).map(function(p){ return [p.id, p.category, p.name, p.model, p.qty, p.cost]; }));',
+          '  writeSheet(ss, "Users", ["ID","Імя","Пароль","Роль"],',
+          '    (data.users || []).map(function(u){ return [u.id, u.name, u.pin, u.role]; }));',
+          '  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
+          '}',
+          'function writeSheet(ss, name, headers, rows) {',
+          '  var sh = ss.getSheetByName(name) || ss.insertSheet(name);',
+          '  sh.clear();',
+          '  sh.appendRow(headers);',
+          '  if (rows.length) sh.getRange(2, 1, rows.length, headers.length).setValues(rows);',
+          '}'
+        ].join('\n');
+
+        main.innerHTML =
+          '<div class="page-header"><h1 class="page-title">Налаштування / Автоматизація</h1></div>' +
+          '<div class="grid-2 mb-3">' +
+            '<div class="card"><h3 class="mb-2" style="font-size:15px; font-weight:700;">Резервна копія (JSON)</h3>' +
+              '<div class="flex flex-wrap gap-2">' +
+                '<button type="button" id="btn-exp-json" class="btn btn-primary btn-sm">Експорт JSON</button>' +
+                '<label class="btn btn-secondary btn-sm" style="margin:0; text-transform:none; letter-spacing:0;">Імпорт JSON<input id="inp-imp-json" type="file" accept=".json" class="hidden" /></label>' +
+              '</div></div>' +
+            '<div class="card"><h3 class="mb-2" style="font-size:15px; font-weight:700;">Експорт CSV (3 аркуші)</h3>' +
+              '<div class="flex flex-wrap gap-2">' +
+                '<button type="button" id="btn-csv-ord" class="btn btn-secondary btn-sm">Orders.csv</button>' +
+                '<button type="button" id="btn-csv-prt" class="btn btn-secondary btn-sm">Parts.csv</button>' +
+                '<button type="button" id="btn-csv-usr" class="btn btn-secondary btn-sm">Users.csv</button>' +
+              '</div></div>' +
+          '</div>' +
+          '<div class="card mb-3"><h3 class="mb-2" style="font-size:15px; font-weight:700;">Google Sheets Webhook (опціонально)</h3>' +
+            '<div class="flex flex-wrap gap-2">' +
+              '<input id="wh-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(state.settings.webhookUrl || '') + '" style="flex:1; min-width:220px;" />' +
+              '<button type="button" id="btn-save-wh" class="btn btn-secondary">Зберегти</button>' +
+              '<button type="button" id="btn-sync-wh" class="btn btn-primary">Синхронізувати</button>' +
+            '</div></div>' +
+          '<div class="card"><div class="flex items-center justify-between mb-2"><h3 style="font-size:15px; font-weight:700;">Код Google Apps Script (Orders, Parts, Users)</h3>' +
+            '<button type="button" id="btn-copy-gas" class="btn btn-secondary btn-sm">Копіювати код</button></div>' +
+            '<pre class="code-box">' + esc(gasCode) + '</pre></div>';
+
+        document.getElementById('btn-exp-json').addEventListener('click', function () {
+          downloadFile('fixflow_backup.json', JSON.stringify(state, null, 2), 'application/json');
+        });
+        document.getElementById('inp-imp-json').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var parsed = JSON.parse(reader.result);
+              state = {
+                users: ensureDefaultUsers(parsed.users),
+                orders: Array.isArray(parsed.orders) ? parsed.orders : state.orders,
+                parts: Array.isArray(parsed.parts) ? parsed.parts : state.parts,
+                services: Array.isArray(parsed.services) ? parsed.services : state.services,
+                settings: parsed.settings || state.settings
+              };
+              saveState();
+              showToast('Базу імпортовано!', 'success');
+              renderSettings(main);
+            } catch (err) {
+              showToast('Невірний JSON файл', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+        document.getElementById('btn-csv-ord').addEventListener('click', function () {
+          var lines = ['ID,Клієнт,Модель,IMEI,Статус,Оплачено,Робота,Закупка,Прибуток'];
+          state.orders.forEach(function (o) {
+            var t = calcOrder(o);
+            lines.push(o.id + ',"' + o.client + '","' + o.model + '","' + o.imei + '","' + o.status + '","' + (o.paid ? 'Так' : 'Ні') + '",' + t.work + ',' + t.cost + ',' + t.profit);
+          });
+          downloadFile('Orders.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+        });
+        document.getElementById('btn-csv-prt').addEventListener('click', function () {
+          var lines = ['ID,Категорія,Назва,Модель,Кількість,Закупка'];
+          state.parts.forEach(function (p) {
+            lines.push(p.id + ',"' + p.category + '","' + p.name + '","' + p.model + '",' + p.qty + ',' + p.cost);
+          });
+          downloadFile('Parts.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+        });
+        document.getElementById('btn-csv-usr').addEventListener('click', function () {
+          var lines = ['ID,Імя,Пароль,Роль'];
+          state.users.forEach(function (u) {
+            lines.push(u.id + ',"' + u.name + '","' + u.pin + '","' + u.role + '"');
+          });
+          downloadFile('Users.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+        });
+        document.getElementById('btn-save-wh').addEventListener('click', function () {
+          state.settings.webhookUrl = document.getElementById('wh-url').value.trim();
+          saveState();
+          showToast('Webhook URL збережено', 'success');
+        });
+        document.getElementById('btn-sync-wh').addEventListener('click', function () {
+          var url = (state.settings.webhookUrl || '').trim();
+          if (!url) { showToast('Вкажіть Webhook URL', 'error'); return; }
+          fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state)
+          }).then(function () {
+            showToast('Дані відправлено у Google Sheets', 'success');
+          }).catch(function () {
+            showToast('Помилка з\'єднання з Webhook', 'error');
+          });
+        });
+        document.getElementById('btn-copy-gas').addEventListener('click', function () {
+          copyText(gasCode, 'Код Apps Script скопійовано!');
+        });
+      }
+
+      // ================= ORDER MODAL =================
+      var orderModal = document.getElementById('order-modal');
+      var modelSelect = document.getElementById('order-model');
+      var statusSelectModal = document.getElementById('order-status');
+      modelSelect.innerHTML = MODELS.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+      statusSelectModal.innerHTML = STATUSES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+
+      modelSelect.addEventListener('change', function () {
+        showAllPartsInOrder = false;
+        renderPartPicker();
+      });
+
+      document.getElementById('order-client-select').addEventListener('change', function (e) {
+        document.getElementById('order-client-custom-wrap').classList.toggle('hidden', e.target.value !== 'Інший клієнт');
+        var isNewOrder = !document.getElementById('order-id').value;
+        if (isNewOrder && e.target.value === 'Андрій') {
+          ensureCleaningServiceForAndriy();
+          renderModalServices(false, false);
+          updateModalTotals();
+        }
+      });
+
+      function ensureCleaningServiceForAndriy() {
+        var hasCleaning = modalServices.some(function (s) {
+          return String(s.name || '').toLowerCase().indexOf('чистка телефону') !== -1;
+        });
+        if (!hasCleaning) {
+          var svc = state.services.find(function (s) { return s.name === 'Чистка телефону'; });
+          var price = svc ? (Number(svc.price) || 50) : 50;
+          modalServices.push({ name: 'Чистка телефону', price: price });
+        }
+      }
+
+      function openOrderModal(orderId) {
+        var ord = orderId ? state.orders.find(function (o) { return o.id === orderId; }) : null;
+        document.getElementById('order-modal-title').textContent = ord ? 'Редагувати замовлення' : 'Нове замовлення';
+        document.getElementById('order-id').value = ord ? ord.id : '';
+
+        var cSel = document.getElementById('order-client-select');
+        var cCust = document.getElementById('order-client-custom');
+        if (!ord || ord.client === 'Андрій') {
+          cSel.value = 'Андрій';
+          cCust.value = '';
+          document.getElementById('order-client-custom-wrap').classList.add('hidden');
+        } else if (ord.client === 'Артем') {
+          cSel.value = 'Артем';
+          cCust.value = '';
+          document.getElementById('order-client-custom-wrap').classList.add('hidden');
+        } else {
+          cSel.value = 'Інший клієнт';
+          cCust.value = ord.client;
+          document.getElementById('order-client-custom-wrap').classList.remove('hidden');
+        }
+
+        modelSelect.value = (ord && MODELS.indexOf(ord.model) !== -1) ? ord.model : 'iPhone 13 Pro';
+        document.getElementById('order-imei').value = ord ? ord.imei : '';
+        statusSelectModal.value = ord ? ord.status : 'Прийнято';
+        document.getElementById('order-paid').checked = Boolean(ord && ord.paid);
+        document.getElementById('order-kit').value = ord ? (ord.kit || '') : '';
+        document.getElementById('order-defect').value = ord ? (ord.defect || '') : '';
+
+        modalServices = ord ? (ord.services || []).map(function (s) { return { name: s.name, price: Number(s.price) || 0 }; }) : [];
+        if (!ord && cSel.value === 'Андрій') {
+          ensureCleaningServiceForAndriy();
+        }
+        modalParts = ord ? (ord.parts || []).map(function (p) { return { partId: p.partId, name: p.name, qty: Math.max(1, Number(p.qty) || 1), cost: Number(p.cost) || 0 }; }) : [];
+        editingWasDeducted = Boolean(ord && ord.stockDeducted);
+        editingOriginalParts = ord ? (ord.parts || []).map(function (p) { return { partId: p.partId, qty: Math.max(1, Number(p.qty) || 1) }; }) : [];
+        showAllPartsInOrder = false;
+
+        renderQuickServices();
+        renderModalServices(false);
+        renderPartPicker();
+        renderModalParts();
+        updateModalTotals();
+        orderModal.classList.remove('hidden');
+      }
+
+      function closeOrderModal() { orderModal.classList.add('hidden'); }
+      document.getElementById('close-order-modal').addEventListener('click', closeOrderModal);
+      document.getElementById('cancel-order-btn').addEventListener('click', closeOrderModal);
+
+      function renderQuickServices() {
+        var mWrap = document.getElementById('quick-services-model');
+        var fWrap = document.getElementById('quick-services-fixed');
+        var uWrap = document.getElementById('quick-services-manual');
+        mWrap.innerHTML = '';
+        fWrap.innerHTML = '';
+        uWrap.innerHTML = '';
+
+        state.services.forEach(function (s) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn ' + (s.type === 'model' ? 'chip-model' : (s.type === 'manual' ? 'chip-manual' : ''));
+          btn.textContent = s.type === 'fixed' ? (s.name + ' (' + s.price + ')') : s.name;
+          btn.addEventListener('click', function () {
+            var price = s.type === 'model' ? resolveModelPrice(s, modelSelect.value) : (s.type === 'fixed' ? (Number(s.price) || 0) : '');
+            modalServices.push({ name: s.name, price: price === '' ? 0 : price });
+            renderModalServices(s.type === 'manual', s.type === 'manual');
+            updateModalTotals();
+          });
+          if (s.type === 'model') mWrap.appendChild(btn);
+          else if (s.type === 'manual') uWrap.appendChild(btn);
+          else fWrap.appendChild(btn);
+        });
+      }
+
+      function renderModalServices(focusLast, clearLast) {
+        var list = document.getElementById('order-services-list');
+        if (!modalServices.length) {
+          list.innerHTML = '<div class="text-xs text-muted mt-2">Послуги ще не додано</div>';
+          return;
+        }
+        list.innerHTML = modalServices.map(function (s, idx) {
+          var valAttr = (clearLast && idx === modalServices.length - 1) ? '' : String(Number(s.price) || 0);
+          return '<div class="row-item">' +
+            '<input type="text" value="' + esc(s.name) + '" data-i="' + idx + '" data-f="name" style="flex:1; min-width:160px;" />' +
+            '<input type="number" min="0" placeholder="Ціна" value="' + valAttr + '" data-i="' + idx + '" data-f="price" class="svc-price-inp" style="width:120px;" />' +
+            '<button type="button" class="btn btn-danger btn-sm btn-rm-svc" data-i="' + idx + '">✕</button></div>';
+        }).join('');
+
+        list.querySelectorAll('input').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var i = Number(inp.dataset.i);
+            if (inp.dataset.f === 'price') modalServices[i].price = Number(inp.value) || 0;
+            else modalServices[i].name = inp.value;
+            updateModalTotals();
+          });
+        });
+        list.querySelectorAll('.btn-rm-svc').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            modalServices.splice(Number(btn.dataset.i), 1);
+            renderModalServices(false, false);
+            updateModalTotals();
+          });
+        });
+        if (focusLast) {
+          var inps = list.querySelectorAll('.svc-price-inp');
+          if (inps.length) {
+            var last = inps[inps.length - 1];
+            last.focus();
+          }
+        }
+      }
+
+      function renderPartPicker() {
+        var sel = document.getElementById('part-picker');
+        var selectedModel = String(modelSelect.value || '').trim().toLowerCase();
+        var filteredParts = state.parts.filter(function (p) {
+          if (showAllPartsInOrder || !selectedModel) return true;
+          var pModel = String(p.model || '').trim().toLowerCase();
+          var pName = String(p.name || '').trim().toLowerCase();
+          return pModel === selectedModel || pName.indexOf(selectedModel) !== -1;
+        });
+
+        var placeholder = filteredParts.length
+          ? ('— Запчастини для ' + modelSelect.value + ' (' + filteredParts.length + ') —')
+          : ('— Для ' + modelSelect.value + ' запчастин не знайдено —');
+
+        if (showAllPartsInOrder) {
+          placeholder = '— Усі запчастини зі складу (' + state.parts.length + ') —';
+        }
+
+        sel.innerHTML = '<option value="">' + esc(placeholder) + '</option>' +
+          filteredParts.map(function (p) {
+            var avail = getAvailableStockForOrder(p.id);
+            var label = esc(p.name) + (avail > 0 ? ' — ' + avail + ' шт.' : ' — 0 шт. (немає)');
+            return '<option value="' + esc(p.id) + '">' + label + '</option>';
+          }).join('');
+      }
+
+      document.getElementById('btn-add-part').addEventListener('click', function () {
+        var pid = document.getElementById('part-picker').value;
+        if (!pid) return;
+        var found = state.parts.find(function (p) { return p.id === pid; });
+        if (!found) return;
+        var avail = getAvailableStockForOrder(pid);
+        var alreadyUsed = getTotalRequestedQty(pid, -1);
+        if (avail <= 0) {
+          showToast('Недостатньо на складі: доступно лише 0 шт.', 'error');
+          return;
+        }
+        if (alreadyUsed + 1 > avail) {
+          showToast('Недостатньо на складі: доступно лише ' + avail + ' шт.', 'error');
+          return;
+        }
+        modalParts.push({ partId: found.id, name: found.name, qty: 1, cost: Number(found.cost) || 0 });
+        renderModalParts();
+        updateModalTotals();
+      });
+
+      function renderModalParts() {
+        var list = document.getElementById('order-parts-list');
+        if (!modalParts.length) {
+          list.innerHTML = '<div class="text-xs text-muted mt-2">Запчастини ще не додано</div>';
+          return;
+        }
+        list.innerHTML = modalParts.map(function (p, idx) {
+          var maxAvail = getAvailableStockForOrder(p.partId);
+          var curQty = Math.max(1, Number(p.qty) || 1);
+          return '<div class="row-item" style="justify-content:space-between; padding:7px 10px; border:1px solid var(--border); border-radius:9px; background:var(--bg);">' +
+            '<div><span class="font-bold text-sm">' + esc(p.name) + '</span> ' +
+            '<span class="text-xs text-muted">(доступно: ' + maxAvail + ' шт.)</span>' +
+            '<div class="text-xs text-muted">Закупка: ' + fmtMoney(p.cost) + '</div></div>' +
+            '<div class="flex items-center gap-2">' +
+              '<input type="number" min="1" max="' + maxAvail + '" value="' + curQty + '" class="part-qty-inp" data-i="' + idx + '" style="width:62px; padding:4px 6px; text-align:center;" />' +
+              '<button type="button" class="btn btn-danger btn-sm btn-rm-part" data-i="' + idx + '">✕</button>' +
+            '</div></div>';
+        }).join('');
+
+        list.querySelectorAll('.part-qty-inp').forEach(function (inp) {
+          function clampPartInput() {
+            var idx = Number(inp.dataset.i);
+            var item = modalParts[idx];
+            if (!item) return;
+            var maxAvail = getAvailableStockForOrder(item.partId);
+            var otherUsed = getTotalRequestedQty(item.partId, idx);
+            var allowedForRow = Math.max(0, maxAvail - otherUsed);
+            var val = Number(inp.value);
+            if (!val || val < 1) val = 1;
+            if (val > allowedForRow) {
+              val = allowedForRow > 0 ? allowedForRow : 1;
+              inp.value = String(val);
+              showToast('Недостатньо на складі: доступно лише ' + maxAvail + ' шт.', 'error');
+            }
+            item.qty = val;
+            updateModalTotals();
+          }
+          inp.addEventListener('input', clampPartInput);
+          inp.addEventListener('change', clampPartInput);
+        });
+        list.querySelectorAll('.btn-rm-part').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            modalParts.splice(Number(btn.dataset.i), 1);
+            renderModalParts();
+            updateModalTotals();
+          });
+        });
+      }
+
+      function updateModalTotals() {
+        var work = 0;
+        var cost = 0;
+        var passThrough = 0;
+        modalServices.forEach(function (s) {
+          var p = Number(s.price) || 0;
+          work += p;
+          if (String(s.name || '').trim().toLowerCase() === 'плата') {
+            passThrough += p;
+          }
+        });
+        modalParts.forEach(function (p) { cost += (Number(p.cost) || 0) * Math.max(1, Number(p.qty) || 1); });
+        document.getElementById('sum-work').textContent = fmtMoney(work);
+        document.getElementById('sum-cost').textContent = fmtMoney(cost);
+        document.getElementById('sum-profit').textContent = fmtMoney(work - cost - passThrough);
+      }
+
+      document.getElementById('save-order-btn').addEventListener('click', function () {
+        try {
+          var imei = document.getElementById('order-imei').value.trim();
+          if (!imei) { showToast('Вкажіть останні 4 цифри IMEI', 'error'); return; }
+
+          var requestedByPart = {};
+          for (var i = 0; i < modalParts.length; i++) {
+            var mp = modalParts[i];
+            if (!mp || !mp.partId) continue;
+            var q = Math.max(1, Number(mp.qty) || 1);
+            requestedByPart[mp.partId] = (requestedByPart[mp.partId] || 0) + q;
+          }
+          var partIds = Object.keys(requestedByPart);
+          for (var j = 0; j < partIds.length; j++) {
+            var pid = partIds[j];
+            var maxAvail = getAvailableStockForOrder(pid);
+            if (requestedByPart[pid] > maxAvail) {
+              var pObj = state.parts.find(function (p) { return p.id === pid; });
+              var pName = pObj ? pObj.name : 'запчастини';
+              showToast('Недостатньо на складі (' + pName + '): доступно лише ' + maxAvail + ' шт.', 'error');
+              return;
+            }
+          }
+
+          var id = document.getElementById('order-id').value;
+          var cSel = document.getElementById('order-client-select').value;
+          var client = cSel === 'Інший клієнт'
+            ? (document.getElementById('order-client-custom').value.trim() || 'Інший клієнт')
+            : cSel;
+          var model = modelSelect.value;
+          var status = statusSelectModal.value;
+          var paid = document.getElementById('order-paid').checked || isArchiveStatus(status);
+          var kit = document.getElementById('order-kit').value.trim();
+          var defect = document.getElementById('order-defect').value.trim();
+
+          if (id) {
+            var existing = state.orders.find(function (o) { return o.id === id; });
+            if (existing) {
+              var wasDed = Boolean(existing.stockDeducted);
+              if (wasDed) adjustStock(existing.parts, +1);
+              existing.client = client;
+              existing.model = model;
+              existing.imei = imei;
+              existing.status = status;
+              existing.paid = paid;
+              existing.kit = kit;
+              existing.defect = defect;
+              existing.services = modalServices.map(function (s) { return { name: s.name, price: Number(s.price) || 0 }; });
+              existing.parts = modalParts.map(function (p) { return { partId: p.partId, name: p.name, qty: Math.max(1, Number(p.qty) || 1), cost: Number(p.cost) || 0 }; });
+              existing.stockDeducted = isDeductedStatus(status);
+              var editMsg = 'Замовлення оновлено';
+              if (existing.stockDeducted) {
+                var dedEdit = adjustStock(existing.parts, -1);
+                if (!wasDed && dedEdit > 0) editMsg = 'Статус: ' + status + '. Автоматично списано: ' + dedEdit + ' шт.';
+              } else if (wasDed) {
+                editMsg = 'Замовлення оновлено. Запчастини повернено на склад';
+              }
+              showToast(editMsg, 'success');
+            }
+          } else {
+            var ded = isDeductedStatus(status);
+            var dedCount = ded ? adjustStock(modalParts, -1) : 0;
+            state.orders.unshift({
+              id: uid('ord'),
+              client: client,
+              model: model,
+              imei: imei,
+              status: status,
+              paid: paid,
+              kit: kit,
+              defect: defect,
+              services: modalServices.map(function (s) { return { name: s.name, price: Number(s.price) || 0 }; }),
+              parts: modalParts.map(function (p) { return { partId: p.partId, name: p.name, qty: Math.max(1, Number(p.qty) || 1), cost: Number(p.cost) || 0 }; }),
+              stockDeducted: ded,
+              createdAt: new Date().toISOString()
+            });
+            showToast(dedCount > 0 ? 'Замовлення створено. Автоматично списано: ' + dedCount + ' шт.' : 'Нове замовлення створено', 'success');
+          }
+
+          saveState();
+          closeOrderModal();
+          renderApp();
+        } catch (err) {
+          showToast('Помилка збереження замовлення', 'error');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
